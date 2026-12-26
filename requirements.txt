@@ -1,0 +1,12 @@
+# Predicting summer rain in the western Sahel - Python environment
+ipykernel
+requests
+numpy
+pandas
+xarray
+netcdf4
+scikit-learn
+matplotlib
+shapely
+fonttools
+brotli
