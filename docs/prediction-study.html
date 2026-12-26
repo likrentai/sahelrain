@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting summer rain in the western Sahel. Prediction study</title>
+<meta name="description" content="A prediction study: how early can the sea tell us about the summer rain of the western Sahel, and how sure can we be? A machine learning model tested once on 21 summers it had never seen.">
+<style>
+/* Fonts are stored next to this page (docs/fonts), both under the SIL Open Font License */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolagegrotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreaderitalic.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+
+:root {
+  --ink: #1c2633; --muted: #5a6675; --head: #22324a; --wave: #2467b8; --sea: #8f4a2b; --quake: #8f4a2b; --blue: #2467b8;
+  --b0: #b4c0c4; --paper: #ffffff; --rule: #e1e6ec;
+  --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.65; }
+a { color: var(--head); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Opening ---------- */
+.opening { max-width: 1080px; margin: 0 auto; padding: 56px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
+.opening h1 { font-family: var(--sans); font-weight: 700; font-size: 3.2rem; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 8px; color: var(--head); }
+.subtitle { font-family: var(--sans); font-weight: 600; font-size: 1.2rem; line-height: 1.3; color: var(--ink); margin: 0 0 20px; }
+.standfirst { font-size: 1.25rem; line-height: 1.5; margin: 0 0 24px; max-width: 34em; }
+.byline { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--muted); margin: 0 0 16px; }
+.links { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; }
+.links li { margin: 6px 0; }
+.lead { margin: 0; }
+.lead img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { font-size: 0.85rem; line-height: 1.45; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+/* ---------- The margin: the summer rain of each year, 1901 at the top to 2026 at the bottom ---------- */
+.line { max-width: 1080px; margin: 0 auto; padding: 8px 24px 64px; }
+.line-inner { position: relative; padding-left: 64px; max-width: 800px; margin-left: -64px; }
+.line-inner::before {
+  content: ""; position: absolute; left: 4px; top: 18px; bottom: 30px; width: 28px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 1008' preserveAspectRatio='none'%3E%3Cg fill='%232467b8' fill-opacity='.38'%3E%3Crect x='0' y='0' width='14.2' height='5.5'/%3E%3Crect x='0' y='8' width='10.6' height='5.5'/%3E%3Crect x='0' y='16' width='14.6' height='5.5'/%3E%3Crect x='0' y='24' width='12.8' height='5.5'/%3E%3Crect x='0' y='32' width='16.1' height='5.5'/%3E%3Crect x='0' y='40' width='23.4' height='5.5'/%3E%3Crect x='0' y='48' width='10.6' height='5.5'/%3E%3Crect x='0' y='56' width='17.4' height='5.5'/%3E%3Crect x='0' y='64' width='16.0' height='5.5'/%3E%3Crect x='0' y='72' width='18.3' height='5.5'/%3E%3Crect x='0' y='80' width='11.1' height='5.5'/%3E%3Crect x='0' y='88' width='15.0' height='5.5'/%3E%3Crect x='0' y='96' width='7.8' height='5.5'/%3E%3Crect x='0' y='104' width='16.4' height='5.5'/%3E%3Crect x='0' y='112' width='14.8' height='5.5'/%3E%3Crect x='0' y='120' width='14.5' height='5.5'/%3E%3Crect x='0' y='128' width='15.3' height='5.5'/%3E%3Crect x='0' y='136' width='19.2' height='5.5'/%3E%3Crect x='0' y='144' width='13.5' height='5.5'/%3E%3Crect x='0' y='152' width='18.8' height='5.5'/%3E%3Crect x='0' y='160' width='12.6' height='5.5'/%3E%3Crect x='0' y='168' width='17.8' height='5.5'/%3E%3Crect x='0' y='176' width='14.7' height='5.5'/%3E%3Crect x='0' y='184' width='20.0' height='5.5'/%3E%3Crect x='0' y='192' width='13.2' height='5.5'/%3E%3Crect x='0' y='200' width='13.0' height='5.5'/%3E%3Crect x='0' y='208' width='24.6' height='5.5'/%3E%3Crect x='0' y='216' width='22.2' height='5.5'/%3E%3Crect x='0' y='224' width='20.4' height='5.5'/%3E%3Crect x='0' y='232' width='18.1' height='5.5'/%3E%3Crect x='0' y='240' width='12.1' height='5.5'/%3E%3Crect x='0' y='248' width='20.7' height='5.5'/%3E%3Crect x='0' y='256' width='21.1' height='5.5'/%3E%3Crect x='0' y='264' width='16.9' height='5.5'/%3E%3Crect x='0' y='272' width='22.9' height='5.5'/%3E%3Crect x='0' y='280' width='24.8' height='5.5'/%3E%3Crect x='0' y='288' width='16.0' height='5.5'/%3E%3Crect x='0' y='296' width='17.8' height='5.5'/%3E%3Crect x='0' y='304' width='16.4' height='5.5'/%3E%3Crect x='0' y='312' width='15.8' height='5.5'/%3E%3Crect x='0' y='320' width='10.1' height='5.5'/%3E%3Crect x='0' y='328' width='11.5' height='5.5'/%3E%3Crect x='0' y='336' width='21.1' height='5.5'/%3E%3Crect x='0' y='344' width='10.4' height='5.5'/%3E%3Crect x='0' y='352' width='22.3' height='5.5'/%3E%3Crect x='0' y='360' width='19.6' height='5.5'/%3E%3Crect x='0' y='368' width='16.9' height='5.5'/%3E%3Crect x='0' y='376' width='13.9' height='5.5'/%3E%3Crect x='0' y='384' width='13.5' height='5.5'/%3E%3Crect x='0' y='392' width='26.9' height='5.5'/%3E%3Crect x='0' y='400' width='17.4' height='5.5'/%3E%3Crect x='0' y='408' width='22.2' height='5.5'/%3E%3Crect x='0' y='416' width='18.6' height='5.5'/%3E%3Crect x='0' y='424' width='23.2' height='5.5'/%3E%3Crect x='0' y='432' width='24.6' height='5.5'/%3E%3Crect x='0' y='440' width='18.6' height='5.5'/%3E%3Crect x='0' y='448' width='20.5' height='5.5'/%3E%3Crect x='0' y='456' width='25.2' height='5.5'/%3E%3Crect x='0' y='464' width='15.7' height='5.5'/%3E%3Crect x='0' y='472' width='17.1' height='5.5'/%3E%3Crect x='0' y='480' width='19.5' height='5.5'/%3E%3Crect x='0' y='488' width='17.0' height='5.5'/%3E%3Crect x='0' y='496' width='13.7' height='5.5'/%3E%3Crect x='0' y='504' width='19.8' height='5.5'/%3E%3Crect x='0' y='512' width='20.7' height='5.5'/%3E%3Crect x='0' y='520' width='13.3' height='5.5'/%3E%3Crect x='0' y='528' width='20.5' height='5.5'/%3E%3Crect x='0' y='536' width='6.7' height='5.5'/%3E%3Crect x='0' y='544' width='19.2' height='5.5'/%3E%3Crect x='0' y='552' width='13.0' height='5.5'/%3E%3Crect x='0' y='560' width='13.8' height='5.5'/%3E%3Crect x='0' y='568' width='2.7' height='5.5'/%3E%3Crect x='0' y='576' width='7.9' height='5.5'/%3E%3Crect x='0' y='584' width='16.4' height='5.5'/%3E%3Crect x='0' y='592' width='19.6' height='5.5'/%3E%3Crect x='0' y='600' width='10.5' height='5.5'/%3E%3Crect x='0' y='608' width='7.2' height='5.5'/%3E%3Crect x='0' y='616' width='14.0' height='5.5'/%3E%3Crect x='0' y='624' width='6.3' height='5.5'/%3E%3Crect x='0' y='632' width='8.3' height='5.5'/%3E%3Crect x='0' y='640' width='12.2' height='5.5'/%3E%3Crect x='0' y='648' width='7.6' height='5.5'/%3E%3Crect x='0' y='656' width='2.0' height='5.5'/%3E%3Crect x='0' y='664' width='3.4' height='5.5'/%3E%3Crect x='0' y='672' width='11.5' height='5.5'/%3E%3Crect x='0' y='680' width='10.9' height='5.5'/%3E%3Crect x='0' y='688' width='8.5' height='5.5'/%3E%3Crect x='0' y='696' width='17.2' height='5.5'/%3E%3Crect x='0' y='704' width='13.4' height='5.5'/%3E%3Crect x='0' y='712' width='7.0' height='5.5'/%3E%3Crect x='0' y='720' width='7.6' height='5.5'/%3E%3Crect x='0' y='728' width='7.6' height='5.5'/%3E%3Crect x='0' y='736' width='11.2' height='5.5'/%3E%3Crect x='0' y='744' width='14.8' height='5.5'/%3E%3Crect x='0' y='752' width='13.8' height='5.5'/%3E%3Crect x='0' y='760' width='9.7' height='5.5'/%3E%3Crect x='0' y='768' width='8.5' height='5.5'/%3E%3Crect x='0' y='776' width='12.7' height='5.5'/%3E%3Crect x='0' y='784' width='19.8' height='5.5'/%3E%3Crect x='0' y='792' width='10.9' height='5.5'/%3E%3Crect x='0' y='800' width='9.7' height='5.5'/%3E%3Crect x='0' y='808' width='4.1' height='5.5'/%3E%3Crect x='0' y='816' width='17.7' height='5.5'/%3E%3Crect x='0' y='824' width='10.9' height='5.5'/%3E%3Crect x='0' y='832' width='13.7' height='5.5'/%3E%3Crect x='0' y='840' width='9.0' height='5.5'/%3E%3Crect x='0' y='848' width='12.2' height='5.5'/%3E%3Crect x='0' y='856' width='14.5' height='5.5'/%3E%3Crect x='0' y='864' width='17.7' height='5.5'/%3E%3Crect x='0' y='872' width='21.4' height='5.5'/%3E%3Crect x='0' y='880' width='12.3' height='5.5'/%3E%3Crect x='0' y='888' width='20.7' height='5.5'/%3E%3Crect x='0' y='896' width='15.2' height='5.5'/%3E%3Crect x='0' y='904' width='7.4' height='5.5'/%3E%3Crect x='0' y='912' width='17.8' height='5.5'/%3E%3Crect x='0' y='920' width='13.7' height='5.5'/%3E%3Crect x='0' y='928' width='11.6' height='5.5'/%3E%3Crect x='0' y='936' width='15.0' height='5.5'/%3E%3Crect x='0' y='944' width='12.3' height='5.5'/%3E%3Crect x='0' y='952' width='22.4' height='5.5'/%3E%3Crect x='0' y='960' width='12.7' height='5.5'/%3E%3Crect x='0' y='968' width='17.8' height='5.5'/%3E%3Crect x='0' y='976' width='11.3' height='5.5'/%3E%3Crect x='0' y='984' width='19.7' height='5.5'/%3E%3Crect x='0' y='992' width='16.5' height='5.5'/%3E%3Crect x='0' y='1000' width='8.9' height='5.5'/%3E%3C/g%3E%3C/svg%3E") center top / 100% 100% no-repeat;
+}
+section { position: relative; margin-top: 48px; }
+h2 { font-family: var(--sans); font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: var(--head); margin: 0 0 12px; }
+h2::before { content: ""; position: absolute; left: -58px; top: 3px; width: 20px; height: 25px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 1C10 6 15 9 15 13.2A7 6.3 0 0 1 1 13.2C1 9 6 6 8 1Z' fill='%2322324a' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat; }
+h3 { font-family: var(--sans); font-weight: 600; font-size: 1.15rem; line-height: 1.3; margin: 32px 0 6px; position: relative; color: var(--ink); }
+h3::before { content: ""; position: absolute; left: -54px; top: 4px; width: 13px; height: 16px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M8 1C10 6 15 9 15 13.2A7 6.3 0 0 1 1 13.2C1 9 6 6 8 1Z' fill='%232467b8' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat; }
+p { margin: 0 0 14px; max-width: 40em; }
+.figure-line { font-family: var(--sans); margin: 4px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.figure-line b { font-weight: 700; font-size: 2rem; line-height: 1; color: var(--head); }
+.figure-line.blue b { color: var(--blue); }
+.figure-line b .and { font-size: inherit; color: var(--muted); font-weight: 600; }
+.figure-line b .c-wave { color: var(--wave); } .figure-line b .c-sea { color: var(--sea); }
+.figure-line > span { font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+ul.plain { margin: 0 0 14px; padding-left: 1.1em; max-width: 40em; }
+ul.plain li { margin: 6px 0; }
+.wide { margin: 18px 0 8px; }
+.wide img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.wide.chart a { display: block; cursor: zoom-in; }
+table { border-collapse: collapse; font-family: var(--sans); font-size: 0.92rem; margin: 8px 0 16px; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); }
+td.num, th.num { text-align: right; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table.compare td:first-child { font-weight: 600; }
+table.compare td:last-child { font-weight: 600; min-width: 8.5em; }
+td.ok { color: #1f6b4f; } td.part { color: #7a5a10; } td.no { color: #a8361a; }
+ul.refs { font-size: 0.92em; }
+.takeaway { border-left: 4px solid var(--head); padding: 10px 14px 10px 16px; background: #eef3f8; max-width: 40em; }
+.takeaway b { font-family: var(--sans); color: var(--head); }
+.note { border-left: 4px solid var(--b0); padding: 8px 0 8px 16px; background: #f3f6f7; max-width: 40em; font-size: 0.95em; }
+.note b { font-family: var(--sans); }
+.terminus { max-width: none; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- Chart pop-out: a click opens the chart over the page, a click or Esc closes it ---------- */
+#zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20, 24, 32, 0.82); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+#zoom.on { display: flex; }
+#zoom img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 4px; box-shadow: 0 6px 30px rgba(0,0,0,0.5); }
+#zoom .close { position: absolute; top: 14px; right: 18px; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .opening { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
+  .opening h1 { font-size: 2.4rem; }
+  .lead { max-width: 520px; }
+  .line-inner { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .opening, .line { padding-left: 16px; padding-right: 16px; }
+  .line-inner { padding-left: 36px; }
+  .line-inner::before { left: 0; width: 18px;  }
+  h2::before { left: -36px; }
+  h3::before { left: -33px; }
+  table { font-size: 0.85rem; }
+  th, td { padding-right: 10px; }
+}
+
+/* ---------- PDF and printing ---------- */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@media print {
+  #zoom { display: none !important; }
+  body { font-size: 10pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: var(--ink); text-decoration: none; }
+  .opening { grid-template-columns: minmax(0, 1fr) 78mm; gap: 8mm; padding: 0 0 4mm; max-width: none; }
+  .opening h1 { font-size: 24pt; margin-bottom: 1mm; }
+  .subtitle { font-size: 12pt; margin-bottom: 3mm; }
+  .standfirst { font-size: 11.5pt; margin-bottom: 3mm; }
+  .web-link { display: none; }
+  .line { padding: 0; max-width: none; }
+  .line-inner { max-width: none; margin-left: 0; }
+  section { margin-top: 2.5mm; }
+  p, ul.plain li { orphans: 3; widows: 3; }
+  p { margin-bottom: 2mm; }
+  h2 { font-size: 15pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin-top: 4mm; break-after: avoid; }
+  .figure-line { break-inside: avoid; }
+  .figure-line b { font-size: 17pt; }
+  .figure-line > span { font-size: 9pt; }
+  .wide { margin: 2mm 0 2mm; break-inside: avoid; }
+  .wide img { max-height: 62mm; width: auto; max-width: 100%; }
+  .wide.chart img { max-height: 56mm; }
+  figcaption { font-size: 8pt; margin-top: 1mm; }
+  .takeaway, .note { padding: 2mm 0 2mm 4mm; }
+  table { break-inside: avoid; font-size: 8pt; margin: 1mm 0 2mm; }
+  table.list { break-inside: auto; }
+  tr { break-inside: avoid; }
+  tr:first-child { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  th, td { padding: 0.6mm 4mm 0.6mm 0; }
+  ul.plain li { margin: 1mm 0; }
+  .terminus { margin-top: 1.5mm; padding-top: 1mm; font-size: 7.5pt; line-height: 1.25; }
+  .links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+
+<header class="opening">
+  <div>
+    <h1>Predicting summer rain in the western Sahel</h1>
+    <p class="subtitle">How early can the sea tell us, and how sure can we be?</p>
+    <p class="standfirst">Farmers and herders in Senegal, southern Mauritania and western Mali live by one short rainy season. This study trains a machine learning model on more than a century of sea temperatures and rain, then tests it once on 21 summers it has never seen. The answer is modest: the sea speaks late, just before the rain, and only softly. What the model can give is an honest range.</p>
+    <p class="byline">Lik Ren Tai, December 2026</p>
+    <ul class="links">
+      <li><a href="index.html">Open the interactive page</a></li>
+      <li class="web-link"><a href="prediction-study.pdf">Download this prediction study as a PDF</a></li>
+    </ul>
+  </div>
+  <figure class="lead">
+    <img src="images/lead.jpg" width="1280" height="720" alt="West Africa in 3D, seen from the south in August. White streaks of moist air cross the Gulf of Guinea and the Atlantic coast, clouds and rain stand over the green land, and the Sahara lies dry behind. A pin marks Chinguetti in the desert">
+    <figcaption>The rain belt over West Africa in August, average of 1950 to 1965. Colours and rain follow measured monthly rain; clouds and moist air are drawn.</figcaption>
+  </figure>
+</header>
+
+<main class="line">
+<div class="line-inner">
+
+<section>
+  <p class="note"><b>A prediction study.</b> It asks what to expect and how sure we can be, using rules a model learned from past data, and it is scored on real outcomes the model has never seen. It is for learning, not an official forecast. For decisions, use the seasonal forecasts of the national weather services and AGRHYMET.</p>
+</section>
+
+<section>
+  <h2>The question</h2>
+  <p>Chinguetti, an old caravan city in Mauritania, is slowly being covered by sand. It lies in the Sahara, just beyond the reach of the summer rain. South of it begins the Sahel, where the rain comes from July to September or not at all: about four fifths of the year's total falls in those three months. In the 1970s and 1980s it failed again and again.</p>
+  <p>Rain over land is linked to the temperature of the sea, and the sea changes slowly. That raises a practical question: can the sea tell us, before the rain begins, whether the coming summer will be dry or wet?</p>
+  <p>The study area is a box of about 1,290 by 670 km. Its land, about 760,000 km², is more than seven times the size of South Korea: southern Mauritania (37%), western Mali (31%), Senegal (26%), and small parts of Guinea-Bissau, Guinea and Gambia.</p>
+</section>
+
+<section>
+  <h2>What the study finds</h2>
+  <p>The guess to beat is simple: a summer like the average of the last 10. "Error removed" is the share of the squared error that the sea takes away from that guess.</p>
+
+  <h3>1. The sea speaks late</h3>
+  <div class="figure-line"><b>June</b><span>is the first month whose sea temperatures gave any sign of help in both the practice years and the final test</span></div>
+  <p>In the practice years, 1941 to 2005, the seas known up to January, February, March or April added nothing useful. A sign appeared in May (9%) and grew in June (12%), but both ranges still included zero. The help became clear only from July, when the rain is already falling and it is too late to call it a prediction. The North Atlantic matters most: a warmer one than in recent years tends to go with a wetter summer.</p>
+  <figure class="wide chart">
+    <a href="images/early.png" title="Enlarge the chart"><img src="images/early.png" width="1904" height="765" alt="Dots with 90% ranges for each month from January to September. Practice years: near zero from January to April, 9% in May, 12% in June, 19 to 29% from July to September. Final test: minus 12% in May and 10% in June, with wide ranges"></a>
+    <figcaption>Error removed beyond the last 10 years, with 90% ranges. From July on the rain has begun, so those months are shown for comparison only. <span class="web-link">Click a chart to enlarge it; click again or press Esc to close.</span></figcaption>
+  </figure>
+
+  <h3>2. In the final test the help was small</h3>
+  <div class="figure-line"><b>50 <span class="and">against</span> 52 mm</b><span>average miss with the seas up to June, and with the last 10 years alone</span></div>
+  <p>The summers from 2006 to 2026 were kept hidden until the model was fixed, and opened once. With the seas up to June the model removed 10% of the error, close to the 12% of the practice years. By the reading set before the test this counts as <b>supported</b>: the gain is above zero, but its 90% range runs from -19% to 32%, so it could still be zero. With the seas up to May the prediction was worse than the simple guess (-12%).</p>
+  <p>A second rain record, CHIRPS, which also uses satellite images, does not add support. On the 19 summers it covers, the June gain is -3%.</p>
+  <figure class="wide chart">
+    <a href="images/test.png" title="Enlarge the chart"><img src="images/test.png" width="1904" height="799" alt="Chart of the 21 summers from 2006 to 2026: the range of the middle 80 drops, the middle of the prediction, the average of the last 10 years, and the real rain. The real rain lies inside the range in 17 years; 2009, 2010, 2015 and 2020 were wetter than the range"></a>
+    <figcaption>The final test, seas up to June. Each summer was predicted using only the years before it.</figcaption>
+  </figure>
+  <p>The sea helped in some years and misled in others. In 2012 it moved the prediction up from 441 to 498 mm, and 546 mm fell. In 2015 it moved it down from 456 to 386 mm, and 505 mm fell.</p>
+
+  <h3>3. The range is honest, the label is not reliable</h3>
+  <div class="figure-line"><b>17 of 21</b><span>summers fell inside the range that should hold about 80% of them</span></div>
+  <p>Instead of one number, the model gives 100 drops, each one a possible summer. The middle 80 span about 160 mm, a third of a normal summer. That range kept its promise in the test. All four misses were summers wetter than expected.</p>
+  <p>Sorting the drops into dry, normal and wet did not work. For these 21 summers it was no better than saying "one third each" every year, although it had done clearly better in the practice years. Part of the reason may be that the great swing from wet decades to drought, which made the past easier to guess, has no equal since 2006.</p>
+  <figure class="wide shot">
+    <img src="images/drops.jpg" width="1280" height="468" alt="One hundred drops piled along a scale from 100 to 700 mm for the summer of 2015. Most lie between 295 and 455 mm, coloured as dry or normal. A white line marks the 505 mm that fell, to the right of the range">
+    <figcaption>The summer of 2015 on the interactive page: the sea pointed to a dry summer, and a wet one came.</figcaption>
+  </figure>
+
+  <h3>4. The rain used to reach much further inland</h3>
+  <div class="figure-line"><b>160 km <span class="and">against</span> 30 km</b><span>from Chinguetti to the line of 100 mm a year: in recent years, and in the wet years 1950 to 1965</span></div>
+  <p>The rain belt climbs north from the Gulf of Guinea in spring, reaches the desert's edge in August and goes back in autumn. In the wet years its reach came close to Chinguetti. In the drought of 1970 to 1990 it fell far short, and since then it has come back only part of the way. The 1950s were unusually wet, so they are not the normal state either.</p>
+  <figure class="wide chart">
+    <a href="images/inland.png" title="Enlarge the chart"><img src="images/inland.png" width="1904" height="748" alt="Line chart from 1901 to 2026 of the latitude reached by 100 mm of summer rain. It averages 19.7 degrees north in 1950 to 1965, 18.1 in 1970 to 1990 and 18.6 in 2006 to 2025. Chinguetti lies at 20.5"></a>
+    <figcaption>How far north 100 mm of summer rain (July to September) reached, average from 16 to 6 degrees west. Thin line: each year. Thick line: 11-year average. The distances above are for the whole year, at the longitude of Chinguetti.</figcaption>
+  </figure>
+  <p>A wetter summer in the study area also reaches further inland (correlation 0.80). About 100 mm more rain moves the 100 mm line some 110 km north, with a usual miss of 65 km. The next prediction can therefore be drawn on a map as well.</p>
+
+  <p class="takeaway"><b>The takeaway.</b> Before the rain begins, the sea adds little to what recent years already tell us. The useful product is not the single number in the middle but the range around it, and saying openly how wide it is.</p>
+</section>
+
+<section>
+  <h2>Summer 2027</h2>
+  <p>The model will make one real prediction, in early July 2027, with the seas known up to the end of June. It will appear on the interactive page as 100 drops and as a zone on the map, before most of the rain has fallen. It will be scored in early December 2027, when the September rain has been published, whatever the result.</p>
+</section>
+
+<section>
+  <h2>Why has the rain shifted? What the research says</h2>
+  <p class="note"><b>The causes are not part of this study.</b> The model finds links between the sea and the rain, and a link is not a cause. The explanations below come from published research.</p>
+  <ul class="plain">
+    <li><b>Where the water comes from.</b> From the ocean and from the land. Moist winds carry it in from the tropical Atlantic and the Gulf of Guinea, and in August also across the Atlantic coast (<a href="https://doi.org/10.1016/j.rse.2012.04.007">Liu et al. 2012</a>). Much of it falls more than once: for an area centred on Burkina Faso, one study traces 56% of the June to October rain to evaporation from land (<a href="https://doi.org/10.5194/hess-18-3937-2014">Keys et al. 2014</a>). Studies do not agree on the exact shares.</li>
+    <li><b>The temperature of the sea.</b> It was the main driver of the drought of the 1970s and 1980s (<a href="https://doi.org/10.1002/wcc.591">Biasutti 2019</a>), when the North Atlantic was cool compared with the tropical oceans (<a href="https://doi.org/10.1126/sciadv.adu5415">Wane et al. 2025</a>).</li>
+    <li><b>Human emissions, acting through the sea.</b> Air pollution cooled the North Atlantic while greenhouse gases warmed the tropical oceans, and together they may have dried the Sahel (<a href="https://doi.org/10.1007/s10584-018-2341-9">Giannini and Kaplan 2018</a>). How much was human and how much was natural is still debated.</li>
+    <li><b>The partial recovery.</b> Natural swings of the ocean, cleaner air over Europe and North America, and rising greenhouse gases are all discussed. None is settled (<a href="https://doi.org/10.1002/wcc.591">Biasutti 2019</a>).</li>
+    <li><b>The Atlantic overturning circulation (AMOC).</b> A possible future cause, not a proven past one. When four climate models were made to run with a collapsed AMOC, the yearly rain of the West African monsoon fell by 29% on average, with large differences between the models (<a href="https://doi.org/10.1029/2023EF003959">Ben-Yami et al. 2024</a>). That is an experiment, not a forecast.</li>
+    <li><b>What may come.</b> One recent study expects the western Sahel to turn drier again this century, while the centre and east turn wetter (<a href="https://doi.org/10.1126/sciadv.adu5415">Wane et al. 2025</a>).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>How the prediction is made</h2>
+  <ul class="plain">
+    <li><b>Three models compared.</b> Ridge regression, ocean patterns (principal components) and a random forest were trained on the practice years. All three gained something with the seas up to June. Ridge regression, the simplest, became the main model.</li>
+    <li><b>Six inputs.</b> The average rain of the last 10 years, and five sea temperature indices: the North Atlantic, the equatorial Atlantic, the Mediterranean, the Pacific, and the cold patch south of Greenland. Each is averaged over three months.</li>
+    <li><b>Only the past.</b> Every summer is predicted by a model that has seen only the years before it, from 1911 on, as in real life.</li>
+    <li><b>The 100 drops.</b> The model's own misses since 1941 are spread around the new prediction. If it has often been wrong by 60 mm, the drops spread that far.</li>
+    <li><b>One final test.</b> The model, the years and the way to read the result were fixed before the hidden summers were opened. The test was run once.</li>
+    <li><b>How much 21 summers can tell.</b> Runs of 21 neighbouring practice summers gave June gains from -6% to 36%. A test of this length can support a finding, not prove it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>The interactive page</h2>
+  <p>The page lets you guess first and check afterwards.</p>
+  <ul class="plain">
+    <li><b>100 drops.</b> Choose a summer from 1961 to 2026 and how much of the sea is known. The drops fall into place on a scale in mm. What really happened stays hidden until you ask for it.</li>
+    <li><b>Two maps.</b> An average year of the wet period runs beside recent years or the drought, from April to December.</li>
+    <li><b>The journey in 3D.</b> Moist air, clouds and rain cross northern and central Africa from March to December. The rain is measured; the clouds and the paths of the air are drawn.</li>
+  </ul>
+  <figure class="wide shot">
+    <img src="images/maps.jpg" width="1280" height="627" alt="Two maps of West Africa side by side in late August. In the wet years the line of 100 mm lies clearly further north than in recent years, close to the desert city of Chinguetti">
+    <figcaption>The two maps late in the season: 1950 to 1965 on the left, 2006 to 2025 on the right. Red marks where 100 mm have fallen since 1 January.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The data</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>What</th><th>Source</th><th>Used for</th></tr>
+    <tr><td>Monthly rain, 1901 to 2026, 1 degree</td><td>GPCC Precipitation Analysis Monthly V2025 (Deutscher Wetterdienst)</td><td>Learning, testing, all maps</td></tr>
+    <tr><td>Monthly sea temperature, 1900 to 2026</td><td>ERSST v6 (NOAA)</td><td>The five sea indices</td></tr>
+    <tr><td>Monthly rain, 1981 to 2024</td><td>CHIRPS v2 (Climate Hazards Center, UC Santa Barbara)</td><td>Second record for the final test</td></tr>
+    <tr><td>Coasts and borders</td><td>Natural Earth</td><td>Maps and area sizes</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Seven notebooks</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Notebook</th><th>What it does</th></tr>
+    <tr><td>00feasibilitycheck</td><td>Downloads the data, checks the rain records and compares the models with the spring seas.</td></tr>
+    <tr><td>01howearly</td><td>Predicts every practice year month by month to find when the sea begins to help.</td></tr>
+    <tr><td>02finaltest</td><td>Opens the hidden summers, 2006 to 2026, and scores the model once.</td></tr>
+    <tr><td>03webdata</td><td>Writes the 100 drops of every summer for the page.</td></tr>
+    <tr><td>04rainbelt</td><td>Measures how far inland the rain reached, and writes the two maps.</td></tr>
+    <tr><td>05rain3d</td><td>Prepares the rain of northern and central Africa for the 3D view.</td></tr>
+    <tr><td>06predictionstudy</td><td>Draws the charts in this prediction study.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <ul class="plain">
+    <li><b>Few summers.</b> 21 test summers leave a wide range around every score.</li>
+    <li><b>Few gauges.</b> About 20 to 30 rain gauges remain in the area in recent years, against more than 200 in the 1970s. At Chinguetti none reports after 1997, so recent values there are estimates from gauges further away.</li>
+    <li><b>One number for a large area.</b> The prediction is the average rain of the whole box. A single village can have a dry year in a wet summer.</li>
+    <li><b>Total, not timing.</b> When the rain starts, pauses and stops matters as much to a farmer as the total, and is not predicted here.</li>
+    <li><b>Coarse maps.</b> The rain comes in cells of about 110 km, so the lines on the maps are good to some tens of km.</li>
+    <li><b>A changing climate.</b> The model learns from the past. If the link between sea and rain changes, it will notice late.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Where this could be useful</h2>
+  <ul class="plain">
+    <li><b>Teaching machine learning:</b> how to test a model on data it has never seen, and what to say when the gain is small.</li>
+    <li><b>Talking about uncertainty:</b> 100 drops are easier to grasp than a percentage, and they show a wide range as what it is.</li>
+    <li><b>Judging other forecasts:</b> "a summer like the last 10" is a fair guess to beat before trusting something more complex.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>References</h2>
+  <ul class="plain refs">
+    <li>Ben-Yami, M., Good, P., Jackson, L. C., et al. (2024). Impacts of AMOC collapse on monsoon rainfall: a multi-model comparison. Earth's Future 12, e2023EF003959. <a href="https://doi.org/10.1029/2023EF003959">doi 10.1029/2023EF003959</a></li>
+    <li>Biasutti, M. (2019). Rainfall trends in the African Sahel: characteristics, processes, and causes. WIREs Climate Change 10, e591. <a href="https://doi.org/10.1002/wcc.591">doi 10.1002/wcc.591</a></li>
+    <li>Giannini, A., Kaplan, A. (2018). The role of aerosols and greenhouse gases in Sahel drought and recovery. Climatic Change 152, 449 to 466. <a href="https://doi.org/10.1007/s10584-018-2341-9">doi 10.1007/s10584-018-2341-9</a></li>
+    <li>Keys, P. W., Barnes, E. A., van der Ent, R. J., Gordon, L. J. (2014). Variability of moisture recycling using a precipitationshed framework. Hydrology and Earth System Sciences 18, 3937 to 3950. <a href="https://doi.org/10.5194/hess-18-3937-2014">doi 10.5194/hess-18-3937-2014</a></li>
+    <li>Liu, W. T., Xie, X., Katsaros, K. B. (2012). Observation of oceanic origin of Sahel precipitation from space. Remote Sensing of Environment 123, 593 to 599. <a href="https://doi.org/10.1016/j.rse.2012.04.007">doi 10.1016/j.rse.2012.04.007</a></li>
+    <li>Wane, D., Giannini, A., Kaplan, A., Gaye, A. T. (2025). An imminent return to drought in the western Sahel? Science Advances 11, eadu5415. <a href="https://doi.org/10.1126/sciadv.adu5415">doi 10.1126/sciadv.adu5415</a></li>
+  </ul>
+</section>
+
+<section>
+  <h2>About</h2>
+  <p>Lik Ren Tai applies data science in two fields: environmental science and railway systems. This project was built with Python (NumPy, pandas, xarray, scikit-learn, Shapely, matplotlib) and three.js for the 3D view.</p>
+  <p>The bars down the margin are the summer rain of the study area, one for each year, from 1901 at the top to 2026 at the bottom.</p>
+  <p class="terminus">Rain: GPCC Precipitation Analysis Monthly Version 2025, Deutscher Wetterdienst, doi 10.5676/DWD_GPCC/MONTHLY_V2025_100. Sea temperature: ERSST v6, NOAA. Second rain record: CHIRPS v2, Climate Hazards Center, UC Santa Barbara. Coasts and borders: Natural Earth; they carry no opinion on disputed areas. This is an independent project, not affiliated with or endorsed by any of the sources. It is a study for learning, not an official forecast.</p>
+</section>
+
+</div>
+</main>
+<div id="zoom" role="dialog" aria-label="Enlarged chart"><button class="close" type="button">Close</button><img alt=""></div>
+<script>
+(function () {
+  const box = document.getElementById("zoom");
+  const big = box.querySelector("img");
+  function close() { box.classList.remove("on"); big.removeAttribute("src"); }
+  document.querySelectorAll(".wide.chart a").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      big.src = a.getAttribute("href");
+      big.alt = a.querySelector("img").alt;
+      box.classList.add("on");
+    });
+  });
+  box.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+</script>
+</body>
+</html>

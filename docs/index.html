@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting summer rain in the western Sahel</title>
+<meta name="description" content="A prediction study: how early can the sea tell us, and how sure can we be? 100 possible summers for every year from 1961 to 2026.">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolagegrotesque.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--storm:#22324a;--ink:#1c2633;--soft:#5a6675;--laterite:#8f4a2b;--dry:#e9a45f;--normal:#d3dbe2;--wet:#6db1ff;--line:#d8dee5}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 "Newsreader",Georgia,serif}
+h1,h2,button,input,label,table,.ui{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.wrap{padding-top:26px;padding-bottom:16px}
+h1{font-size:clamp(27px,3.6vw,42px);line-height:1.08;font-weight:700;margin:0;letter-spacing:-.015em}
+header p{margin:6px 0 0;font-size:19px;color:var(--soft)}
+#scene{background:var(--storm);color:#fff}
+#readout{padding:18px 0 0;min-height:98px}
+#readout h2{margin:0;font-size:25px;font-weight:650;line-height:1.2}
+#readout p{margin:4px 0 0;font-size:19px;color:#dde5ee;max-width:78ch}
+#sky{display:block;width:100%;height:370px}
+.controls{padding:20px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:26px 44px}
+.controls label{display:flex;justify-content:space-between;gap:12px;font-size:16px;font-weight:600}
+.controls label output{font-weight:400;color:var(--soft)}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:#2467b8;height:22px;cursor:pointer}
+.months{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.months span{width:44px;text-align:center;white-space:nowrap}.months span:first-child{margin-left:-12px;text-align:left;padding-left:12px}.months span:last-child{margin-right:-12px}
+.buttons{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:4px 0 6px;font-size:16px}
+button{font-size:16px;font-weight:550;padding:9px 15px;border-radius:4px;border:1px solid #9aa8b8;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--storm);border-color:var(--storm);color:#fff}
+button.main:hover{background:#31476a}
+:focus-visible{outline:3px solid #f0a53a;outline-offset:2px}
+.buttons .try{margin-left:auto;color:var(--soft)}
+#strip{display:block;width:100%;height:112px;cursor:pointer}
+.stripnote{margin:0 0 30px;font-size:16px;color:var(--soft)}
+table{border-collapse:collapse;font-size:16px;width:100%;margin:6px 0 16px}
+th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}th{font-weight:600}
+details{border-top:1px solid var(--line);padding:12px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:600;font-size:17px;cursor:pointer}
+details p{margin:10px 0 4px}
+footer{color:var(--soft);font-size:16px;padding:26px 0 44px;max-width:720px}
+#belt{padding:34px 0 8px;border-top:1px solid var(--line)}
+#belt h2{font-size:29px;font-weight:650;line-height:1.15;margin:0 0 6px}
+#belt>p{margin:0 0 14px;max-width:74ch}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pair>div{min-width:0}
+.pair h3{font:600 18px/1.3 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px;min-height:38px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pair canvas{display:block;width:100%;aspect-ratio:1/.925}
+.pair .say{font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;margin:9px 0 0;min-height:45px;color:var(--soft)}
+.pair button{padding:6px 12px}
+.pair button[aria-pressed=true]{background:var(--storm);border-color:var(--storm);color:#fff}
+.pair button:disabled{color:#75808d;border-style:dashed;cursor:default}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:14px 0 6px}
+.play button{min-width:92px}
+.key{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:15px;color:var(--soft);margin:8px 0 22px}
+.key i{display:inline-block;vertical-align:middle;margin-right:7px}
+.key .ramp{width:150px;height:11px;background:linear-gradient(90deg,#efdcb2,#d8cd8c 12.5%,#a9b968 31%,#6f9f5a 62%,#3f7f56)}
+.key .full{width:26px;border-top:3px solid #a3210f}.key .dash{width:26px;border-top:3px dashed #1c4f94}.key .box{width:20px;height:13px;border:2px dotted #1c2633}
+#jstage{position:relative;height:min(70vh,700px);min-height:400px;background:#b9cfe0;overflow:hidden}
+#jstage canvas{display:block}
+#jwait{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;font:600 14px/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
+.tag.sea{color:#173a5a;font-weight:500;text-shadow:none}.tag.big{font-size:18px;color:#6d4d20}.tag.town{font-size:17px;font-weight:700}
+#jsay{position:absolute;left:24px;top:18px;max-width:390px;background:rgba(255,255,255,.93);padding:12px 15px;border-radius:3px}
+#jsay b{display:block;font:650 23px/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+#jsay span{display:block;font:400 16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;margin-top:4px}
+#jcompass{position:absolute;right:20px;top:18px;width:74px;height:74px}
+#jzoom{position:absolute;right:35px;top:104px;display:grid;gap:6px}#jzoom button{width:44px;height:40px;padding:0;font-size:22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:14px;font-size:16px}.bar .gap{width:14px}
+.bar button[aria-pressed=true]{background:var(--storm);border-color:var(--storm);color:#fff}
+.bar label{display:flex;gap:7px;align-items:center}.bar input{width:18px;height:18px;accent-color:#2467b8}
+.key .d1,.key .d2{width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #2f6fae}.key .d2{border-color:#2f7d4f}
+.intro{padding:34px 0 16px}.intro h2{font-size:29px;font-weight:650;line-height:1.15;margin:0 0 6px}.intro p{margin:0 0 13px;max-width:74ch}.wrap a{color:#1c4f94}
+.text{max-width:720px;padding:22px 0 8px}.text h2{font-size:25px;font-weight:650;line-height:1.2;margin:0 0 8px}.text p{margin:0 0 13px}
+.text h3{font:650 19px/1.3 "Bricolage Grotesque",system-ui,sans-serif;margin:18px 0 3px}
+.note{border-left:4px solid var(--laterite);padding:2px 0 2px 16px}
+.refs{font-size:16.5px;padding-left:1.4em;margin:0}.refs li{margin:0 0 8px;padding-left:4px;text-indent:0}
+@media(max-width:760px){#jstage{height:64vh}#jsay{left:10px;top:10px;right:96px;padding:8px 11px}#jsay b{font-size:18px}#jsay span{font-size:14px}#jcompass{right:10px;top:10px;width:64px;height:64px}#jzoom{right:20px;top:84px}.tag{font-size:12px}.tag.big{font-size:14px}.bar .gap{display:none}#jmonths{font-size:12px}#jmonths span{width:auto;margin:0;padding:0}#seasons span{width:26px;margin:0;padding:0}.pair{grid-template-columns:1fr}.pair h3,.pair .say{min-height:0}.controls{grid-template-columns:1fr;gap:18px}.buttons .try{margin-left:0;width:100%}#sky{height:320px}#readout{min-height:150px}.months{font-size:13px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Predicting summer rain in the western Sahel</h1>
+<p>How early can the sea tell us, and how sure can we be? <a class="ui" href="prediction-study.html" style="font-size:16px;font-weight:600;white-space:nowrap">Read the prediction study</a></p>
+</header>
+
+<div id="scene">
+<div class="wrap">
+<div id="readout" aria-live="polite"><h2 id="head"></h2><p id="line"></p></div>
+<canvas id="sky" role="img" aria-label="100 drops along a scale of summer rain in mm"></canvas>
+</div>
+</div>
+
+<div class="wrap">
+<div class="controls">
+<div><label for="year">Summer to predict <output id="yearout"></output></label><input type="range" id="year" min="1961" max="2026" step="1"></div>
+<div><label for="stage">Sea temperatures known up to the end of <output id="stageout"></output></label><input type="range" id="stage" min="0" max="6" step="1"><div class="months ui" id="months" aria-hidden="true"></div></div>
+</div>
+<div class="buttons ui">
+<button class="main" id="reveal">Show what happened</button>
+<button id="again">Let it rain again</button>
+<span class="try">Try</span>
+<button data-year="2012">2012, the sea helped</button>
+<button data-year="2015">2015, the sea misled</button>
+<button data-year="2026">2026, the latest</button>
+</div>
+<canvas id="strip" role="img" aria-label="Summer rain of the years before the chosen summer"></canvas>
+<p class="stripnote">The rain known at the time: July to September, 1901 up to the year before the chosen summer. Click a year from 1961 on to predict it.</p>
+
+<main>
+<section class="text">
+<h2>What the drops show</h2>
+<p>Each drop is one possible summer. All 100 are equally likely, so where they crowd together the rain is most likely to end up. The prediction is not one number but the whole spread.</p>
+<p>The rain counted here falls from July to September, about four fifths of the year's total in this area.</p>
+</section>
+<section class="text">
+<h2>What the test found</h2>
+<p>The model was chosen on summers up to 2005. It was then tested once, on the 21 summers from 2006 to 2026, which it had never seen. The guess to beat was simple: a summer like the average of the last 10.</p>
+<table>
+<thead><tr><th>Prediction</th><th>Average miss</th><th>Error removed</th><th>90% range</th></tr></thead>
+<tbody>
+<tr><td>Last 10 years only</td><td>52 mm</td><td></td><td></td></tr>
+<tr><td>Seas up to May</td><td>58 mm</td><td>-12%</td><td>-45 to 13%</td></tr>
+<tr><td>Seas up to June</td><td>50 mm</td><td>10%</td><td>-19 to 32%</td></tr>
+</tbody>
+</table>
+<p><strong>The sea speaks late, and softly.</strong> The seas up to May did not help. The seas up to June seem to help a little, but the help could still be zero. A second rain record, made with satellite images, shows no gain.</p>
+<p><strong>The spread is honest.</strong> The real summer fell between the ends of the middle 80 drops in 17 of the 21 years. That range is about 160 mm wide, a third of a normal summer.</p>
+<p><strong>Dry, normal or wet could not be told in advance.</strong> For these 21 summers, the colours of the drops were no better a guide than saying "one third each" every year.</p>
+</section>
+<section id="belt">
+<h2>How far inland does the rain come?</h2>
+<p>The drops above are an average for the area in the dotted box. It measures about 1,290 by 670 km. Its land, about 760,000 km², is more than seven times the size of South Korea: southern Mauritania, western Mali, Senegal, and small parts of Guinea-Bissau, Guinea and Gambia. The Atlantic Ocean lies in the west and the Sahara begins in the north.</p>
+<p>The rain belt climbs north from the Gulf of Guinea in spring, reaches the desert's edge in August, and goes back in autumn. Its water comes from the ocean, carried inland by moist winds from the south and south-west, and from the land itself, where rain evaporates and falls again. In the wet years, 1950 to 1965, the line of 100 mm a year reached almost to Chinguetti, the old caravan city that the sand is now burying.</p>
+<div class="pair">
+<div><h3>Wet years, 1950 to 1965</h3><canvas id="mapa" role="img" aria-label="Map of the rain over West Africa in the wet years 1950 to 1965"></canvas><p class="say" id="saya"></p></div>
+<div><h3 role="group" aria-label="Period to compare"><button data-map="recent" aria-pressed="true">2006 to 2025</button><button data-map="drought" aria-pressed="false">Drought, 1970 to 1990</button><button disabled>2027, from July 2027</button></h3><canvas id="mapb" role="img" aria-label="Map of the rain over West Africa in the period to compare"></canvas><p class="say" id="sayb"></p></div>
+</div>
+<div class="play"><button class="main" id="play">Pause</button><div><input type="range" id="when" min="3" max="11.98" step="0.01" aria-label="Time of the year" style="margin:0"><div class="months ui" id="seasons" aria-hidden="true"></div></div></div>
+<div class="key ui"><span><i class="ramp"></i>rain since 1 January, 0 to 800 mm</span><span><i class="full"></i>100 mm reached</span><span><i class="dash"></i>100 mm at the end of a wet year</span><span><i class="box"></i>study area</span><span>white arrows: moist air (drawn)</span></div>
+</section>
+<section class="intro">
+<h2>The journey of the rain in 3D</h2>
+<p>The water of this rain comes from the ocean and from the land. In spring, moist air flows north from the tropical Atlantic and the Gulf of Guinea, and the rain belt follows. In August, when the belt is furthest north, moist air also comes ashore from the Atlantic in the west (<a href="https://doi.org/10.1016/j.rse.2012.04.007">Liu et al. 2012</a>).</p>
+<p>Much of the rain is water used more than once: it falls, evaporates from wet soil and plants, and falls again further on. For an area centred on Burkina Faso, just east of ours, one study traces 56% of the rain from June to October to land and the rest to the sea (<a href="https://doi.org/10.5194/hess-18-3937-2014">Keys et al. 2014</a>). Studies do not agree on the exact shares.</p>
+</section>
+</div>
+<div id="jstage"><div id="jwait">Loading the 3D view</div><div id="jtags" aria-hidden="true"></div>
+<div id="jsay"><b id="jmonth"></b><span id="jedge"></span></div>
+<svg id="jcompass" viewBox="-37 -37 74 74" role="img" aria-label="Compass"><circle r="35" fill="#fff" fill-opacity=".93" stroke="#1c2633"/><g id="jneedle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1c2633"><path d="M0-17 6 0H-6Z" fill="#a3210f"/><path d="M0 17 6 0H-6Z"/><text y="-21">N</text><text y="32">S</text><text x="26" y="5">E</text><text x="-26" y="5">W</text></g></svg>
+<div id="jzoom"><button id="jnear" aria-label="Zoom in">+</button><button id="jfar" aria-label="Zoom out">&minus;</button></div>
+</div>
+<div class="wrap">
+<div class="bar ui"><button data-period="wet">Wet years, 1950 to 1965</button><button data-period="drought">Drought, 1970 to 1990</button><button data-period="recent">Recent, 2006 to 2025</button><span class="gap"></span><button data-view="south">From the south</button><button data-view="above">From above</button><button data-view="town">Near Chinguetti</button><span class="gap"></span><label><input type="checkbox" id="jair" checked>Moist air</label></div>
+<div class="play"><button class="main" id="jplay">Pause</button><div><input type="range" id="jwhen" min="2" max="11.98" step="0.01" aria-label="Time of the year in the 3D view" style="margin:0"><div class="months ui" id="jmonths" aria-hidden="true"></div></div></div>
+<div class="key ui"><span><i class="ramp"></i>rain since 1 January, 0 to 800 mm</span><span><i class="full"></i>100 mm reached, south of the Sahara</span><span><i class="dash"></i>100 mm at the end of a wet year</span><span><i class="d1"></i>moist air from the sea</span><span><i class="d2"></i>water rising from the land</span></div>
+<p style="max-width:74ch">Drag to turn the map. The rain is measured (GPCC, monthly averages of the chosen years on a grid of 1 degree); it sets the colours, the red line, and where clouds and rain appear. The shape of the clouds, the number of drops and the paths of the moist air are drawn for understanding. The moist air is shown for West Africa only and follows the published descriptions above, not wind data. The land is drawn flat.</p>
+<section class="text" id="causes">
+<h2>Why has the rain shifted? What the research says</h2>
+<p class="note"><strong>The causes are not part of this study.</strong> The study predicts how much rain may fall in a summer, from dry to wet. Its model finds links between the sea and the rain, and a link is not a cause. The explanations below come from published research.</p>
+<h3>The temperature of the sea surface</h3>
+<p>Changes in sea temperature were the main driver of the drought of the 1970s and 1980s (<a href="https://doi.org/10.1002/wcc.591">Biasutti 2019</a>). In those decades the North Atlantic was cool compared with the tropical oceans (<a href="https://doi.org/10.1126/sciadv.adu5415">Wane et al. 2025</a>). Drying and greening of the land then made the swings larger, but land use alone explains little (<a href="https://doi.org/10.1002/wcc.591">Biasutti 2019</a>).</p>
+<h3>Human emissions, acting through the sea</h3>
+<p>Air pollution cooled the North Atlantic while greenhouse gases warmed the tropical oceans, and together they may have dried the Sahel (<a href="https://doi.org/10.1007/s10584-018-2341-9">Giannini and Kaplan 2018</a>). How much was human and how much was natural is still debated.</p>
+<h3>The partial recovery</h3>
+<p>Three explanations are discussed for the rain that has returned since the 1980s: natural swings of the ocean, cleaner air over Europe and North America, and rising greenhouse gases. None is settled (<a href="https://doi.org/10.1002/wcc.591">Biasutti 2019</a>).</p>
+<h3>The Atlantic overturning circulation (AMOC)</h3>
+<p>This is a possible future cause, not a proven past one. When four climate models were made to run with a collapsed AMOC, the yearly rain of the West African monsoon fell by 29% on average, with large differences between the models (<a href="https://doi.org/10.1029/2023EF003959">Ben-Yami et al. 2024</a>). That is an experiment, not a forecast.</p>
+<h3>What may come</h3>
+<p>One recent study expects the western Sahel to turn drier again this century, while the centre and east turn wetter (<a href="https://doi.org/10.1126/sciadv.adu5415">Wane et al. 2025</a>).</p>
+</section>
+<section class="text">
+<h2>Summer 2027</h2>
+<p>The prediction for 2027 will appear here in early July 2027, with the seas known up to the end of June and before most of the rain has fallen. Its 100 drops will also appear on the map, as a zone that shows how far inland the rain may come. In the past, 100 mm more summer rain in the study area moved the 100 mm line about 110 km north, with a usual miss of 65 km. The prediction will be scored in early December 2027, when the September rain has been published.</p>
+</section>
+<section class="text">
+<h2>How this works</h2>
+<details><summary>The model</summary><p>A ridge regression learns from every summer since 1911 up to the year before the one it predicts. It uses six numbers: the average rain of the last 10 years and five sea temperature indices (North Atlantic, equatorial Atlantic, Mediterranean, Pacific, and the cold patch south of Greenland), each averaged over three months.</p></details>
+<details><summary>The 100 drops</summary><p>The drops are made from the model's own past misses. All its earlier errors, from 1941 on, are spread around the new prediction. If it has often been wrong by 60 mm, the drops spread that far.</p></details>
+<details><summary>Dry, normal and wet</summary><p>These are the lowest, middle and highest third of all summers before the chosen one, so the borders move slightly from year to year.</p></details>
+<details><summary>The maps</summary><p>Each map shows an average year, built from monthly rain on a grid of 1 degree (about 110 km) and smoothed for the eye, so the red line is good to some tens of km. The colours show rain, not plants. The falling streaks follow the rain of the month; their number is drawn for effect. At Chinguetti no gauge reports after 1997, so recent values there are estimates from gauges further away.</p></details>
+<details><summary>Limits</summary><p>Few rain gauges remain in the area: about 20 to 30 in recent years, against more than 200 in the 1970s. Only the predictions with the seas up to May and June were part of the final test; January to April are shown to complete the picture. This is a study for learning, not an official forecast. For decisions, use the seasonal forecasts of the national weather services and AGRHYMET.</p></details>
+</section>
+<section class="text" id="references">
+<h2>References</h2>
+<ol class="refs">
+<li>Ben-Yami M, Good P, Jackson LC, et al. (2024). Impacts of AMOC collapse on monsoon rainfall: a multi-model comparison. <em>Earth's Future</em> 12, e2023EF003959. <a href="https://doi.org/10.1029/2023EF003959">doi.org/10.1029/2023EF003959</a></li>
+<li>Biasutti M (2019). Rainfall trends in the African Sahel: characteristics, processes, and causes. <em>WIREs Climate Change</em> 10, e591. <a href="https://doi.org/10.1002/wcc.591">doi.org/10.1002/wcc.591</a></li>
+<li>Giannini A, Kaplan A (2018). The role of aerosols and greenhouse gases in Sahel drought and recovery. <em>Climatic Change</em> 152, 449 to 466. <a href="https://doi.org/10.1007/s10584-018-2341-9">doi.org/10.1007/s10584-018-2341-9</a></li>
+<li>Keys PW, Barnes EA, van der Ent RJ, Gordon LJ (2014). Variability of moisture recycling using a precipitationshed framework. <em>Hydrology and Earth System Sciences</em> 18, 3937 to 3950. <a href="https://doi.org/10.5194/hess-18-3937-2014">doi.org/10.5194/hess-18-3937-2014</a></li>
+<li>Liu WT, Xie X, Katsaros KB (2012). Observation of oceanic origin of Sahel precipitation from space. <em>Remote Sensing of Environment</em> 123, 593 to 599. <a href="https://doi.org/10.1016/j.rse.2012.04.007">doi.org/10.1016/j.rse.2012.04.007</a></li>
+<li>Wane D, Giannini A, Kaplan A, Gaye AT (2025). An imminent return to drought in the western Sahel? <em>Science Advances</em> 11, eadu5415. <a href="https://doi.org/10.1126/sciadv.adu5415">doi.org/10.1126/sciadv.adu5415</a></li>
+</ol>
+</section>
+</main>
+<footer>Rain: GPCC Precipitation Analysis Monthly V2025, Deutscher Wetterdienst. Sea temperature: ERSST v6, NOAA. Second rain record: CHIRPS v2, Climate Hazards Center, UC Santa Barbara. Borders: Natural Earth; they carry no opinion on disputed areas.</footer>
+</div>
+
+<script src="data/summers.js"></script>
+<script src="data/rainbelt.js"></script>
+<script>
+const D = window.SUMMERS, $ = id => document.getElementById(id);
+const LONG = ["", "January", "February", "March", "April", "May", "June"];
+const CSS = getComputedStyle(document.documentElement), colour = n => CSS.getPropertyValue("--" + n).trim();
+const DRY = colour("dry"), NORMAL = colour("normal"), WET = colour("wet"), LATERITE = colour("laterite");
+const UI = '"Bricolage Grotesque", system-ui, sans-serif';
+const FROM = 100, TO = 700, GROUND = 62;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let year = 2026, stage = 6, shown = false, drops = [], width = 0, height = 0, frame = 0, marker = 0;
+
+const rainOf = y => D.rain[y - D.firstRain];
+const now = () => { const s = D.summers[year]; return { ...s, cloud: s.drops[D.stages[stage]] }; };
+const quantile = (a, q) => { const p = (a.length - 1) * q, i = Math.floor(p); return a[i] + (a[Math.min(i + 1, a.length - 1)] - a[i]) * (p - i); };
+const X = mm => 14 + (mm - FROM) / (TO - FROM) * (width - 28);
+
+function fit(canvas) {
+  const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(r.width * k); canvas.height = Math.round(r.height * k);
+  const c = canvas.getContext("2d"); c.setTransform(k, 0, 0, k, 0, 0);
+  return [c, r.width, r.height];
+}
+let sky, strip, sw, sh;
+function resize() { [sky, width, height] = fit($("sky")); [strip, sw, sh] = fit($("strip")); place("jump"); drawStrip(); }
+
+function targets() {
+  const s = now(), step = width > 700 ? 10 : 20, cell = (width - 28) / ((TO - FROM) / step);
+  const tall = {}, spots = s.cloud.map(mm => {
+    const bin = Math.floor((mm - FROM) / step), level = tall[bin] = (tall[bin] || 0) + 1;
+    return { bin, level, mm };
+  });
+  const most = Math.max(...Object.values(tall)), rise = Math.min(cell * 1.02, (height - GROUND - 64) / most);
+  const r = Math.min(cell, rise) * 0.44;
+  return spots.map(p => ({
+    x: X(FROM + (p.bin + 0.5) * step), y: height - GROUND - r * 1.1 - (p.level - 1) * rise, r,
+    c: p.mm < s.low ? DRY : p.mm > s.high ? WET : NORMAL
+  }));
+}
+function place(how) {
+  const goal = targets(), t = performance.now();
+  if (calm.matches) how = "jump";
+  drops = goal.map((g, i) => {
+    const old = drops[i];
+    if (how === "jump" || !old) return { ...g, x0: g.x, y0: g.y, t0: 0, len: 1, fall: false };
+    if (how === "rain") {
+      const h = Math.sin(i * 91.7) * 43758.5453, f = h - Math.floor(h);
+      return { ...g, x0: g.x, y0: -20, t0: t + f * 1100, len: 560, fall: true };
+    }
+    const p = where(old, t);
+    return { ...g, x0: p.x, y0: p.y, t0: t + i * 2, len: 520, fall: false };
+  });
+  start();
+}
+function where(d, t) {
+  const u = Math.max(0, Math.min(1, (t - d.t0) / d.len));
+  if (d.fall) return { x: d.x, y: d.y0 + (d.y - d.y0) * u * u, u };
+  const e = 1 - Math.pow(1 - u, 3); return { x: d.x0 + (d.x - d.x0) * e, y: d.y0 + (d.y - d.y0) * e, u };
+}
+function drop(c, x, y, r, falling) {
+  const tip = falling ? 2.6 : 1.45;
+  c.beginPath(); c.moveTo(x, y - r * tip);
+  c.bezierCurveTo(x + r * 0.35, y - r * 0.75, x + r, y - r * 0.35, x + r, y + r * 0.15);
+  c.arc(x, y + r * 0.15, r, 0, Math.PI);
+  c.bezierCurveTo(x - r, y - r * 0.35, x - r * 0.35, y - r * 0.75, x, y - r * tip); c.fill();
+}
+function draw(t) {
+  frame = 0; const c = sky, s = now(), floor = height - GROUND; let moving = false;
+  c.clearRect(0, 0, width, height);
+  c.fillStyle = LATERITE; c.fillRect(0, floor, width, 5);
+  c.font = "14px " + UI; c.textBaseline = "top"; c.textAlign = "center"; c.fillStyle = "#dde5ee";
+  for (let mm = 100; mm <= 700; mm += 100) {
+    c.fillRect(X(mm) - 0.5, floor + 5, 1, 6);
+    c.textAlign = mm === 100 ? "left" : mm === 700 ? "right" : "center";
+    if (mm !== 600 || width > 480) c.fillText(mm === 700 ? "700 mm" : String(mm), mm === 100 ? X(mm) - 8 : mm === 700 ? X(mm) + 10 : X(mm), floor + 14);
+  }
+  const zones = [["dry", FROM, s.low, DRY], ["normal", s.low, s.high, NORMAL], ["wet", s.high, TO, WET]];
+  c.textAlign = "center"; c.font = "600 15px " + UI;
+  for (const [name, a, b, col] of zones) {
+    c.fillStyle = col; c.fillRect(X(a) + 1, floor, X(b) - X(a) - 2, 5);
+    c.fillText(name, (X(a) + X(b)) / 2, floor + 36);
+  }
+  const low = X(quantile(s.cloud, 0.1)), high = X(quantile(s.cloud, 0.9)), top = 30;
+  c.strokeStyle = "#ffffff"; c.lineWidth = 1.5; c.beginPath();
+  c.moveTo(low, top + 9); c.lineTo(low, top); c.lineTo(high, top); c.lineTo(high, top + 9); c.stroke();
+  c.fillStyle = "#fff"; c.font = "14px " + UI; c.fillText("the middle 80 drops", (low + high) / 2, top - 20);
+  for (const d of drops) {
+    const p = where(d, t); if (p.u < 1) moving = true;
+    if (p.y < -15) continue;
+    c.fillStyle = d.c; drop(c, p.x, p.y, d.r, d.fall && p.u < 1);
+  }
+  if (shown) {
+    const a = calm.matches ? 1 : Math.min(1, (t - marker) / 450); if (a < 1) moving = true;
+    const x = X(rainOf(year)), end = 46 + (floor - 46) * a;
+    c.strokeStyle = "#22324a"; c.lineWidth = 7; c.beginPath(); c.moveTo(x, 46); c.lineTo(x, end); c.stroke();
+    c.strokeStyle = "#fff"; c.lineWidth = 3; c.beginPath(); c.moveTo(x, 46); c.lineTo(x, end); c.stroke();
+    const text = rainOf(year) + " mm fell"; c.font = "650 16px " + UI;
+    const w = c.measureText(text).width + 16, right = x + w + 6 < width;
+    c.fillStyle = "#fff"; c.fillRect(right ? x : x - w, 46, w, 26);
+    c.fillStyle = "#22324a"; c.textAlign = "left"; c.fillText(text, (right ? x : x - w) + 8, 51);
+  }
+  if (moving) start();
+}
+function start() { if (!frame) frame = requestAnimationFrame(draw); }
+
+const SX = y => (y - 1901 + 0.5) / 126 * sw;
+function drawStrip() {
+  const c = strip, base = sh - 24, k = (base - 6) / 720, bw = sw / 126; c.clearRect(0, 0, sw, sh);
+  const known = D.rain.slice(0, year - 1901), mean = known.reduce((a, b) => a + b) / known.length, last = shown ? year : year - 1;
+  for (let y = 1901; y <= 2026; y++) {
+    const x = SX(y) - bw / 2;
+    if (y === year) { c.fillStyle = "#e4ebf3"; c.fillRect(x - 1, 0, bw + 2, base); }
+    if (y <= last) { c.fillStyle = y === year ? "#22324a" : "#93a5b9"; const h = rainOf(y) * k; c.fillRect(x + 0.5, base - h, Math.max(1, bw - 1.5), h); }
+    else if (y > year || !shown) { c.fillStyle = "#c3ccd6"; c.fillRect(x + 0.5, base - 2, Math.max(1, bw - 1.5), 2); }
+  }
+  const a = SX(year - 10) - bw / 2, b = SX(year - 1) + bw / 2, g = base - D.summers[year].guess * k;
+  c.strokeStyle = "#8f4a2b"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a, g); c.lineTo(b, g); c.stroke();
+  c.font = "14px " + UI; c.fillStyle = "#8f4a2b"; c.textBaseline = "alphabetic"; c.textAlign = "right";
+  c.fillText("last 10 years: " + D.summers[year].guess + " mm", b, g - 24 < 12 ? 12 : g - 24);
+  c.fillStyle = "#5a6675"; c.textBaseline = "top"; c.textAlign = "center";
+  for (const y of [1910, 1930, 1950, 1970, 1990, 2010]) c.fillText(y, SX(y), base + 6);
+}
+
+function words() {
+  const s = now(), a = Math.round(quantile(s.cloud, 0.1)), b = Math.round(quantile(s.cloud, 0.9)), r = rainOf(year);
+  const real = quantile(s.cloud, 0.1) <= r && r <= quantile(s.cloud, 0.9);
+  $("head").textContent = "Summer " + year + (stage ? ", with the seas known up to " + LONG[stage] : ", with only the rain of the last 10 years");
+  $("line").textContent = "80 of the 100 drops lie between " + a + " and " + b + " mm." +
+    (shown ? " In the end " + r + " mm fell, " + (real ? "inside that range." : r > b ? "wetter than that range." : "drier than that range.") : "");
+  $("yearout").textContent = year + (year >= D.testFrom ? ", a test summer" : ", a practice summer");
+  $("stageout").textContent = stage ? LONG[stage] : "no sea, recent rain only";
+  $("year").value = year; $("stage").value = stage;
+  $("year").setAttribute("aria-valuetext", year); $("stage").setAttribute("aria-valuetext", stage ? LONG[stage] : "no sea, recent rain only");
+  $("reveal").textContent = shown ? "Hide what happened" : "Show what happened";
+}
+function setYear(y) { y = Math.max(1961, Math.min(2026, y)); if (y === year) return; year = y; shown = false; words(); place("rain"); drawStrip(); }
+
+$("months").innerHTML = ["No sea", "Jan", "Feb", "Mar", "Apr", "May", "Jun"].map(m => "<span>" + m + "</span>").join("");
+$("year").addEventListener("input", e => setYear(+e.target.value));
+$("stage").addEventListener("input", e => { stage = +e.target.value; words(); place("slide"); });
+$("reveal").addEventListener("click", () => { shown = !shown; marker = performance.now(); words(); drawStrip(); start(); });
+$("again").addEventListener("click", () => place("rain"));
+document.querySelectorAll("[data-year]").forEach(b => b.addEventListener("click", () => { stage = 6; const y = +b.dataset.year; if (y === year) { shown = false; words(); place("rain"); drawStrip(); } else setYear(y); }));
+$("strip").addEventListener("click", e => { const r = e.currentTarget.getBoundingClientRect(); const y = 1901 + Math.floor((e.clientX - r.left) / r.width * 126); if (y >= 1961) setYear(y); });
+addEventListener("resize", resize);
+words();
+document.fonts.ready.then(() => { resize(); place("rain"); });
+</script>
+<script>
+(() => {
+const B = window.RAINBELT, [W0, S0, E0, N0] = B.view, FINE = 5, LINE = 100;
+const NX = Math.round((E0 - W0) * FINE) + 1, NY = Math.round((N0 - S0) * FINE) + 1, SQUEEZE = Math.cos(16 * Math.PI / 180);
+const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const RAMP = [[0, [239, 220, 178]], [100, [216, 205, 140]], [250, [169, 185, 104]], [500, [111, 159, 90]], [800, [63, 127, 86]], [2500, [30, 88, 80]]];
+const CITIES = [["Dakar", -17.44, 14.69, 1], ["Nouakchott", -15.98, 18.09, 1], ["Chinguetti", -12.36, 20.46, 1], ["Bamako", -8.0, 12.65, 1], ["Timbuktu", -3.0, 16.77, -1]];
+const AREAS = [["Mauritania", -9.6, 18.75], ["Senegal", -14.7, 15.25], ["Mali", -6.2, 15.3], ["Guinea", -10.9, 10.75], ["Western Sahara", -13.6, 23.3]];
+
+function finer(grid) {
+  const out = new Float32Array(NX * NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const x = Math.max(0, Math.min(B.columns - 1.001, W0 + i / FINE - B.west)), y = Math.max(0, Math.min(B.rows - 1.001, S0 + j / FINE - B.south));
+    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, k = b * B.columns + a;
+    out[j * NX + i] = (grid[k] * (1 - u) + grid[k + 1] * u) * (1 - v) + (grid[k + B.columns] * (1 - u) + grid[k + B.columns + 1] * u) * v;
+  }
+  return out;
+}
+const DATA = {};
+for (const key in B.maps) {
+  const months = B.maps[key].months.map(finer), sums = [new Float32Array(NX * NY)];
+  months.forEach(m => sums.push(sums[sums.length - 1].map((v, i) => v + m[i])));
+  DATA[key] = { months, sums };
+}
+const total = (key, t) => { const m = Math.min(11, Math.floor(t)), f = t - m, a = DATA[key].sums[m], b = DATA[key].months[m]; return a.map((v, i) => v + f * b[i]); };
+function rate(key, t) { const s = t - 0.5, m = Math.floor(s), f = s - m, a = DATA[key].months[Math.max(0, m)], b = DATA[key].months[Math.min(11, m + 1)]; return i => a[i] * (1 - f) + b[i] * f; }
+const SPOT = Math.round(20.46 - B.south) * B.columns + Math.round(-12.36 - B.west);
+const atTown = (key, t) => { const m = Math.min(11, Math.floor(t)), a = B.maps[key].months; let v = (t - m) * a[m][SPOT]; for (let k = 0; k < m; k++) v += a[k][SPOT]; return v; };
+const isLand = (() => {
+  const c = document.createElement("canvas"); c.width = NX; c.height = NY; const g = c.getContext("2d", { willReadFrequently: true });
+  for (const n in B.borders) for (const ring of B.borders[n]) { g.beginPath(); ring.forEach(([x, y]) => g.lineTo((x - W0) * FINE + 0.5, (N0 - y) * FINE + 0.5)); g.fill(); }
+  const d = g.getImageData(0, 0, NX, NY).data, out = new Uint8Array(NX * NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) out[j * NX + i] = d[((NY - 1 - j) * NX + i) * 4 + 3] > 120 ? 1 : 0;
+  return out;
+})();
+function shade(v) { let k = 1; while (k < RAMP.length - 1 && v > RAMP[k][0]) k++; const [a, p] = RAMP[k - 1], [b, q] = RAMP[k], f = Math.min(1, (v - a) / (b - a)); return p.map((c, i) => c + (q[i] - c) * f); }
+function contour(field) {
+  const out = [];
+  for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+    const k = j * NX + i, p = [field[k], field[k + 1], field[k + NX + 1], field[k + NX]], at = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], cut = [];
+    for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; if ((p[e] >= LINE) !== (p[n] >= LINE)) { const f = (LINE - p[e]) / (p[n] - p[e]); cut.push([at[e][0] + (at[n][0] - at[e][0]) * f, at[e][1] + (at[n][1] - at[e][1]) * f]); } }
+    if (cut.length >= 2) out.push([cut[0], cut[1]]); if (cut.length === 4) out.push([cut[2], cut[3]]);
+  }
+  return out;
+}
+const WETEND = contour(total("wet", 12));
+
+function Map2(id, key, ghost) {
+  const canvas = document.getElementById(id); let c, w, h, base, over; const rainDrops = Array.from({ length: 1500 }, () => ({ life: 0 }));
+  const small = document.createElement("canvas"); small.width = NX; small.height = NY; const sc = small.getContext("2d"), pixels = sc.createImageData(NX, NY);
+  const px = lon => (lon - W0) / (E0 - W0) * w, py = lat => (N0 - lat) / (N0 - S0) * h;
+  const land = g => { g.beginPath(); for (const n in B.borders) for (const ring of B.borders[n]) { ring.forEach(([x, y], i) => i ? g.lineTo(px(x), py(y)) : g.moveTo(px(x), py(y))); g.closePath(); } };
+  const self = { key, resize() { [c, w, h] = fit(canvas); }, draw, w: () => w };
+  function lineOf(list, colour, dash, width) { c.strokeStyle = colour; c.lineWidth = width; c.setLineDash(dash); c.lineCap = dash.length ? "butt" : "round"; const paths = joined(list); c.beginPath(); for (const path of paths) path.forEach(([i, j], n) => { const x = px(W0 + i / FINE), y = py(S0 + j / FINE); n ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); c.setLineDash([]); }
+  function joined(list) {
+    const name = p => p[0].toFixed(3) + "," + p[1].toFixed(3), ends = new Map(), used = new Set(), out = [];
+    list.forEach((s, n) => s.forEach(p => { const k = name(p); if (!ends.has(k)) ends.set(k, []); ends.get(k).push(n); }));
+    list.forEach((s, n) => {
+      if (used.has(n)) return; used.add(n); const path = [s[0], s[1]];
+      for (const side of [1, 0]) for (;;) {
+        const tip = side ? path[path.length - 1] : path[0], next = (ends.get(name(tip)) || []).find(m => !used.has(m)); if (next === undefined) break;
+        used.add(next); const q = list[next], p = name(q[0]) === name(tip) ? q[1] : q[0]; side ? path.push(p) : path.unshift(p);
+      }
+      if (path.length > 12) out.push(path);
+    });
+    return out;
+  }
+  function halo(text, x, y, colour, font, align = "center") { c.font = font; c.textAlign = align; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = 3.5; c.strokeStyle = "rgba(255,250,236,.8)"; c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y); }
+  function draw(t, step) {
+    if (!w) return; const field = total(self.key, t), now = rate(self.key, t);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const s = shade(field[(NY - 1 - j) * NX + i]), k = (j * NX + i) * 4; pixels.data[k] = s[0]; pixels.data[k + 1] = s[1]; pixels.data[k + 2] = s[2]; pixels.data[k + 3] = 255; }
+    sc.putImageData(pixels, 0, 0);
+    c.fillStyle = "#b9d0e4"; c.fillRect(0, 0, w, h);
+    c.save(); land(c); c.clip("evenodd"); c.imageSmoothingEnabled = true; const dx = w / (NX - 1), dy = h / (NY - 1); c.drawImage(small, -dx / 2, -dy / 2, w + dx, h + dy);
+    lineOf(contour(field), "#a3210f", [], 3); if (ghost) lineOf(WETEND, "#1c4f94", [8, 6], 2.6); c.restore();
+    land(c); c.strokeStyle = "rgba(60,45,30,.55)"; c.lineWidth = 0.9; c.stroke();
+    const [a, b, d, e] = B.study; c.strokeStyle = "#1c2633"; c.lineWidth = 2; c.setLineDash([2, 4]); c.strokeRect(px(a), py(e), px(d) - px(a), py(b) - py(e)); c.setLineDash([]);
+    c.strokeStyle = "rgba(20,70,150,.75)"; c.lineWidth = 1.3; c.beginPath();
+    const quota = w > 440 ? rainDrops.length : 800;
+    for (let n = 0; n < quota; n++) {
+      const p = rainDrops[n];
+      if (p.life <= 0) { const i = Math.floor(Math.random() * NX), j = Math.floor(Math.random() * NY), k = j * NX + i; if (isLand[k] && Math.random() < now(k) / 420) { p.x = i / (NX - 1) * w + (Math.random() - 0.5) * dx; p.y = (1 - j / (NY - 1)) * h + (Math.random() - 0.5) * dy; p.life = 1; } }
+      else { const y = p.y - p.life * 16; c.moveTo(p.x + 1.2, y - 7); c.lineTo(p.x, y); p.life -= step / 260; }
+    }
+    c.stroke();
+    const s = w < 440 ? 12 : 14;
+    for (const [n, x, y] of AREAS) halo(n, px(x), py(y), "#5b4632", "500 " + s + "px " + UI);
+    halo("Sahara", px(-8.2), py(21.4), "#8a6636", "600 " + (s + 7) + "px " + UI);
+    c.fillStyle = "#33567a"; c.font = "500 " + s + "px " + UI; c.textAlign = "center"; c.fillText("Atlantic", px(-18.6), py(19.6)); c.fillText("Ocean", px(-18.6), py(19.6) + s + 3);
+    for (const [n, x, y, side] of CITIES) { c.fillStyle = "#1c2633"; c.beginPath(); c.arc(px(x), py(y), n === "Chinguetti" ? 5 : 3.2, 0, 7); c.fill(); if (n === "Chinguetti") { c.strokeStyle = "#fff"; c.lineWidth = 2; c.stroke(); } halo(n, px(x) + 9 * side, py(y) - (n === "Dakar" ? -13 : 0), "#1c2633", (n === "Chinguetti" ? "700 " + (s + 2) : "600 " + s) + "px " + UI, side > 0 ? "left" : "right"); }
+    for (const [a, b, d, e] of [[-19.5, 10.2, -17.1, 11.5], [-18.3, 9.2, -15.9, 10.5], [-9.2, 8.2, -8.4, 9.7], [-5.2, 8.2, -4.4, 9.7]]) arrow(px(a), py(b), px(d), py(e));
+    compass(w - 34, 42); scale();
+  }
+  function arrow(x, y, u, v) {
+    const g = Math.atan2(v - y, u - x), k = 9; c.lineCap = "round"; c.lineJoin = "round";
+    for (const [col, wide] of [["rgba(28,60,95,.75)", 6], ["#fff", 3]]) { c.strokeStyle = col; c.lineWidth = wide; c.beginPath(); c.moveTo(x, y); c.lineTo(u, v); c.moveTo(u - k * Math.cos(g - 0.55), v - k * Math.sin(g - 0.55)); c.lineTo(u, v); c.lineTo(u - k * Math.cos(g + 0.55), v - k * Math.sin(g + 0.55)); c.stroke(); }
+  }
+  function compass(x, y) {
+    c.fillStyle = "rgba(255,255,255,.88)"; c.beginPath(); c.arc(x, y, 25, 0, 7); c.fill(); c.strokeStyle = "#1c2633"; c.lineWidth = 1; c.stroke();
+    c.fillStyle = "#a3210f"; c.beginPath(); c.moveTo(x, y - 12); c.lineTo(x + 4.5, y); c.lineTo(x - 4.5, y); c.fill();
+    c.fillStyle = "#1c2633"; c.beginPath(); c.moveTo(x, y + 12); c.lineTo(x + 4.5, y); c.lineTo(x - 4.5, y); c.fill();
+    c.font = "700 11px " + UI; c.textAlign = "center"; c.textBaseline = "middle"; for (const [n, i, j] of [["N", 0, -18.5], ["S", 0, 19], ["E", 18, 0], ["W", -17.5, 0]]) c.fillText(n, x + i, y + j);
+  }
+  function scale() {
+    const len = 500 / (111.195 * SQUEEZE) / (E0 - W0) * w, x = 14, y = h - 14; c.fillStyle = "rgba(255,255,255,.88)"; c.fillRect(x - 6, y - 21, len + 12, 28);
+    c.strokeStyle = "#1c2633"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x, y); c.lineTo(x + len, y); c.lineTo(x + len, y - 5); c.stroke();
+    c.fillStyle = "#1c2633"; c.font = "13px " + UI; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText("500 km", x + len / 2, y - 6);
+  }
+  return self;
+}
+const left = Map2("mapa", "wet", false), right = Map2("mapb", "recent", true);
+let when = 3, running = !calm.matches, last = 0, seen = false, hold = 0;
+if (!running) when = 11.98;
+const GAP = {};
+for (const key in B.maps) {
+  const field = total(key, 12), i = Math.round((-12.36 - W0) * FINE); let j = Math.round((20.46 - S0) * FINE);
+  while (field[j * NX + i] < LINE) j--;
+  const a = field[j * NX + i], b = field[(j + 1) * NX + i], lat = S0 + (j + (a - LINE) / (a - b)) / FINE;
+  GAP[key] = Math.round((20.46 - lat) * 11.1195) * 10;
+}
+function say() {
+  for (const [id, m] of [["saya", left], ["sayb", right]]) {
+    const mm = Math.round(atTown(m.key, when > 11.97 ? 12 : when));
+    const text = "Chinguetti: " + mm + " mm so far. At the end of the year the 100 mm line lies about " + GAP[m.key] + " km south of the town.";
+    if ($(id).textContent !== text) $(id).textContent = text;
+  }
+  $("when").value = when; $("when").setAttribute("aria-valuetext", MONTH[Math.min(11, Math.floor(when))]);
+}
+function tick(t) {
+  const step = Math.min(50, t - (last || t)); last = t;
+  if (running) { if (when >= 11.98) { hold += step; if (hold > 2600) { when = 3; hold = 0; } } else when = Math.min(11.98, when + step / 1700); }
+  left.draw(when, step); right.draw(when, step); say();
+  if (seen && !calm.matches) requestAnimationFrame(tick); else last = 0;
+}
+const once = () => { left.draw(when, 0); right.draw(when, 0); say(); };
+$("seasons").innerHTML = ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map(m => "<span>" + m + "</span>").join("");
+$("play").addEventListener("click", () => { running = !running; if (running && when >= 11.98) { when = 3; hold = 0; } $("play").textContent = running ? "Pause" : "Play"; if (calm.matches) { when = 11.98; once(); } });
+$("when").addEventListener("input", e => { running = false; $("play").textContent = "Play"; when = +e.target.value; once(); });
+document.querySelectorAll("[data-map]").forEach(b => b.addEventListener("click", () => { right.key = b.dataset.map; document.querySelectorAll("[data-map]").forEach(o => o.setAttribute("aria-pressed", o === b)); once(); }));
+$("play").textContent = running ? "Pause" : "Play";
+const size = () => { left.resize(); right.resize(); once(); };
+addEventListener("resize", size); document.fonts.ready.then(size);
+new IntersectionObserver(list => { const on = list.some(e => e.isIntersecting); if (on && !seen) { seen = true; last = 0; if (!calm.matches) requestAnimationFrame(tick); } else if (!on) seen = false; }).observe(document.querySelector(".pair"));
+window.BELT = { set(t) { running = false; when = t; once(); } };
+})();
+</script>
+<script>
+(() => {
+const stage = document.getElementById("jstage"), add = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+const watch = new IntersectionObserver(list => {
+  if (!list.some(e => e.isIntersecting)) return; watch.disconnect();
+  Promise.all([add("lib/three.min.js"), add("data/rain3d.js")]).then(() => { document.getElementById("jwait").remove(); journey(); }).catch(() => { document.getElementById("jwait").textContent = "The 3D view needs WebGL, which this browser does not offer."; });
+}, { rootMargin: "700px" });
+watch.observe(stage);
+function journey() {
+const R = window.RAIN3D, $ = id => document.getElementById("j" + id), T = THREE;
+const [W0, S0, E0, N0] = R.view, FINE = 4, LINE = 100, NX = (E0 - W0) * FINE + 1, NY = (N0 - S0) * FINE + 1;
+const SQ = Math.cos(14 * Math.PI / 180), TOP = 0.35, SKY = 3.6;
+const X = lon => (lon + 6) * SQ, Z = lat => 13 - lat;
+const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const RAMP = [[0, [239, 220, 178]], [100, [216, 205, 140]], [250, [169, 185, 104]], [500, [111, 159, 90]], [800, [63, 127, 86]], [3000, [24, 80, 72]]];
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, UNKNOWN = [214, 207, 193];
+let key = "wet", when = 3, running = !calm, hold = 0;
+if (calm) when = 7.5;
+
+function finer(grid) {
+  const out = new Float32Array(NX * NY);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const x = Math.max(0, Math.min(R.columns - 1.001, W0 + i / FINE - R.west)), y = Math.max(0, Math.min(R.rows - 1.001, S0 + j / FINE - R.south));
+    const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b, k = b * R.columns + a;
+    out[j * NX + i] = (grid[k] * (1 - u) + grid[k + 1] * u) * (1 - v) + (grid[k + R.columns] * (1 - u) + grid[k + R.columns + 1] * u) * v;
+  }
+  return out;
+}
+const DATA = {};
+for (const name in R.maps) { const months = R.maps[name].map(m => finer(m.map(v => v === null ? NaN : v))), sums = [new Float32Array(NX * NY)]; months.forEach(m => sums.push(sums[sums.length - 1].map((v, i) => v + m[i]))); DATA[name] = { months, sums }; }
+const total = (name, t) => { const m = Math.min(11, Math.floor(t)), f = t - m, a = DATA[name].sums[m], b = DATA[name].months[m]; return a.map((v, i) => v + f * b[i]); };
+const at = (lon, lat) => Math.round((lat - S0) * FINE) * NX + Math.round((lon - W0) * FINE);
+const split = t => { const s = t - 0.5, m = Math.max(0, Math.floor(s)); return [m, Math.min(11, m + 1), Math.max(0, Math.min(1, s - m))]; };
+let mix = [0, 0, 0];
+const rate = k => DATA[key].months[mix[0]][k] * (1 - mix[2]) + DATA[key].months[mix[1]][k] * mix[2];
+const belt = () => (R.belt[key][mix[0]] ?? 5) * (1 - mix[2]) + (R.belt[key][mix[1]] ?? 5) * mix[2];
+const land = (() => {
+  const c = document.createElement("canvas"); c.width = NX; c.height = NY; const g = c.getContext("2d", { willReadFrequently: true });
+  for (const n in R.borders) for (const ring of R.borders[n]) { g.beginPath(); ring.forEach(([x, y]) => g.lineTo((x - W0) * FINE + 0.5, (N0 - y) * FINE + 0.5)); g.fill(); }
+  const d = g.getImageData(0, 0, NX, NY).data, out = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i, lat = S0 + j / FINE; if (d[((NY - 1 - j) * NX + i) * 4 + 3] > 120 && lat < 40 && DATA.wet.sums[12][k] >= 0) out.push(k); } return out;
+})();
+const lonOf = k => W0 + (k % NX) / FINE, latOf = k => S0 + Math.floor(k / NX) / FINE;
+
+const stage = document.getElementById("jstage"), renderer = new T.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); stage.prepend(renderer.domElement);
+const scene = new T.Scene(); scene.background = new T.Color("#b9cfe0"); scene.fog = new T.Fog("#b9cfe0", 36, 66);
+const camera = new T.PerspectiveCamera(38, 1, 0.1, 200), controls = new T.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.minDistance = 7; controls.maxDistance = 40; controls.enableZoom = false; controls.maxPolarAngle = 1.45; controls.enablePan = true; controls.screenSpacePanning = false;
+scene.add(new T.HemisphereLight("#ffffff", "#b59a78", 2.6)); const sun = new T.DirectionalLight("#fff4e0", 1.3); sun.position.set(-10, 20, 14); scene.add(sun);
+const sea = new T.Mesh(new T.PlaneGeometry(400, 400), new T.MeshBasicMaterial({ color: "#6f9cc0" })); sea.rotation.x = -Math.PI / 2; scene.add(sea);
+
+const paper = document.createElement("canvas"); paper.width = 2400; paper.height = Math.round(2400 * (N0 - S0) / (E0 - W0)); const pen = paper.getContext("2d");
+const texture = new T.CanvasTexture(paper); texture.colorSpace = T.SRGBColorSpace; texture.anisotropy = 8; texture.generateMipmaps = false; texture.minFilter = T.LinearFilter;
+const small = document.createElement("canvas"); small.width = NX; small.height = NY; const smallPen = small.getContext("2d"), pixels = smallPen.createImageData(NX, NY);
+const top3 = new T.MeshBasicMaterial({ map: texture }), side = new T.MeshLambertMaterial({ color: "#a9804f" });
+for (const n in R.borders) for (const ring of R.borders[n]) {
+  const shape = new T.Shape(ring.map(([x, y]) => new T.Vector2(X(x), -Z(y)))), g = new T.ExtrudeGeometry(shape, { depth: TOP, bevelEnabled: false }), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) / SQ - 6 - W0) / (E0 - W0), (13 + p.getY(i) - S0) / (N0 - S0));
+  const mesh = new T.Mesh(g, [top3, side]); mesh.rotation.x = -Math.PI / 2; scene.add(mesh);
+}
+const J0 = Math.round((5 - S0) * FINE), J1 = Math.round((27 - S0) * FINE), I1 = Math.round((38 - W0) * FINE);
+function contour(field) {
+  const out = [];
+  for (let j = J0; j < J1; j++) for (let i = 0; i < I1; i++) {
+    const k = j * NX + i, p = [field[k], field[k + 1], field[k + NX + 1], field[k + NX]], q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], cut = [];
+    if (!(p[0] + p[1] + p[2] + p[3] >= 0)) continue;
+    for (let e = 0; e < 4; e++) { const n = (e + 1) % 4; if ((p[e] >= LINE) !== (p[n] >= LINE)) { const f = (LINE - p[e]) / (p[n] - p[e]); cut.push([q[e][0] + (q[n][0] - q[e][0]) * f, q[e][1] + (q[n][1] - q[e][1]) * f]); } }
+    if (cut.length >= 2) out.push([cut[0], cut[1]]);
+  }
+  return out;
+}
+const same = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6;
+function chains(list) {
+  const left = list.slice(), out = [];
+  while (left.length) { const path = left.pop().slice(); for (let grown = true; grown;) { grown = false; for (let n = left.length - 1; n >= 0; n--) { const [a, b] = left[n], e = path[path.length - 1], s = path[0]; if (same(a, e)) path.push(b); else if (same(b, e)) path.push(a); else if (same(a, s)) path.unshift(b); else if (same(b, s)) path.unshift(a); else continue; left.splice(n, 1); grown = true; } } if (path.length > 24) out.push(path); }
+  return out;
+}
+const px = lon => (lon - W0) / (E0 - W0) * paper.width, py = lat => (N0 - lat) / (N0 - S0) * paper.height;
+function trace(paths, colour, width, dash) { pen.strokeStyle = colour; pen.lineWidth = width; pen.setLineDash(dash); pen.lineJoin = "round"; pen.beginPath(); for (const path of paths) path.forEach(([i, j], n) => { const x = px(W0 + i / FINE), y = py(S0 + j / FINE); n ? pen.lineTo(x, y) : pen.moveTo(x, y); }); pen.stroke(); pen.setLineDash([]); }
+const WETEND = chains(contour(total("wet", 12)));
+function paint() {
+  const field = total(key, when), d = pixels.data;
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+    const v = field[(NY - 1 - j) * NX + i], n = (j * NX + i) * 4; if (!(v >= 0)) { d[n] = UNKNOWN[0]; d[n + 1] = UNKNOWN[1]; d[n + 2] = UNKNOWN[2]; d[n + 3] = 255; continue; } let k = 1; while (k < RAMP.length - 1 && v > RAMP[k][0]) k++;
+    const [a, p] = RAMP[k - 1], [b, q] = RAMP[k], f = Math.min(1, (v - a) / (b - a)); for (let c = 0; c < 3; c++) d[n + c] = p[c] + (q[c] - p[c]) * f; d[n + 3] = 255;
+  }
+  smallPen.putImageData(pixels, 0, 0); const dx = paper.width / (NX - 1), dy = paper.height / (NY - 1); pen.drawImage(small, -dx / 2, -dy / 2, paper.width + dx, paper.height + dy);
+  pen.strokeStyle = "rgba(60,45,30,.5)"; pen.lineWidth = 1.3; pen.beginPath(); for (const n in R.borders) for (const ring of R.borders[n]) ring.forEach(([x, y], i) => i ? pen.lineTo(px(x), py(y)) : pen.moveTo(px(x), py(y))); pen.stroke();
+  if (key !== "wet") trace(WETEND, "#1c4f94", 4, [12, 9]); trace(chains(contour(field)), "#a3210f", 4.6, []);
+  texture.needsUpdate = true;
+}
+
+const puff = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.45, "rgba(255,255,255,.65)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const dots = (count, extra) => { const g = new T.BufferGeometry(); for (const [n, s] of [["position", 3], ["size", 1], ["tint", 4]]) g.setAttribute(n, new T.BufferAttribute(new Float32Array(count * s), s).setUsage(T.DynamicDrawUsage)); const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: puff }, scale: { value: 500 }, thin: { value: 1 }, hard: { value: extra } }, vertexShader: "attribute float size;attribute vec4 tint;varying vec4 c;uniform float scale;uniform float thin;void main(){c=tint;vec4 p=modelViewMatrix*vec4(position,1.);c.a*=thin*smoothstep(1.5,7.,-p.z);gl_PointSize=size*scale/-p.z;gl_Position=projectionMatrix*p;}", fragmentShader: "uniform sampler2D map;uniform float hard;varying vec4 c;void main(){float a=texture2D(map,gl_PointCoord).a;a=mix(a,smoothstep(.3,.5,a),hard);gl_FragColor=vec4(c.rgb,c.a*a);\n#include <colorspace_fragment>\n}" }); const o = new T.Points(g, m); o.frustumCulled = false; scene.add(o); return o; };
+const phone = innerWidth < 760, CLOUDS = Math.round(land.length * (phone ? 0.05 : 0.11)), DROPS = Math.round(land.length * (phone ? 0.16 : 0.45)), AIR = phone ? 420 : 900;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clouds = dots(CLOUDS, 0), cloudAt = Array.from({ length: CLOUDS }, () => { const k = land[Math.floor(Math.random() * land.length)]; return { k, x: X(lonOf(k)) + rnd(-0.2, 0.2), y: SKY + rnd(-0.22, 0.42), z: Z(latOf(k)) + rnd(-0.2, 0.2), s: rnd(0.6, 1.25), p: rnd(0, 6.3), need: rnd(45, 230) }; });
+const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute("position", new T.BufferAttribute(new Float32Array(DROPS * 6), 3).setUsage(T.DynamicDrawUsage));
+const rainLines = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: "#1f5fae", transparent: true, opacity: 0.6 })); rainLines.frustumCulled = false; scene.add(rainLines);
+const fall = Array.from({ length: DROPS }, () => ({ y: -1 }));
+const air = dots(AIR, 1), wind = Array.from({ length: AIR }, () => ({ life: 0 }));
+const trails = new T.BufferGeometry(); trails.setAttribute("position", new T.BufferAttribute(new Float32Array(AIR * 6), 3).setUsage(T.DynamicDrawUsage));
+const trailLines = new T.LineSegments(trails, new T.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.75 })); trailLines.frustumCulled = false; scene.add(trailLines);
+
+function moveClouds(t) {
+  const p = clouds.geometry.attributes.position.array, s = clouds.geometry.attributes.size.array, c = clouds.geometry.attributes.tint.array;
+  cloudAt.forEach((d, i) => { const mm = rate(d.k), a = Math.max(0, Math.min(1, (mm - d.need * 0.6) / 60)), g = 1 - Math.min(0.42, mm / 700); p[i * 3] = d.x + Math.sin(t / 3000 + d.p) * 0.12; p[i * 3 + 1] = d.y; p[i * 3 + 2] = d.z; s[i] = d.s * (0.7 + Math.min(0.7, mm / 350)); c[i * 4] = g; c[i * 4 + 1] = g * 1.005; c[i * 4 + 2] = Math.min(1, g * 1.03); c[i * 4 + 3] = a * 0.5; });
+  for (const n of ["position", "size", "tint"]) clouds.geometry.attributes[n].needsUpdate = true;
+}
+function moveRain(step) {
+  const p = rainGeo.attributes.position.array;
+  fall.forEach((d, i) => {
+    if (d.y < TOP) { const k = land[Math.floor(Math.random() * land.length)]; if (Math.random() < (rate(k) - 4) / 420) { d.x = X(lonOf(k)) + rnd(-0.13, 0.13); d.z = Z(latOf(k)) + rnd(-0.13, 0.13); d.y = SKY - rnd(0, 0.6); } else d.y = -1; }
+    else d.y -= step * 0.0052;
+    const on = d.y >= TOP, n = i * 6; p[n] = p[n + 3] = on ? d.x : 0; p[n + 2] = p[n + 5] = on ? d.z : 0; p[n + 1] = on ? d.y : -9; p[n + 4] = on ? Math.min(SKY, d.y + 0.17) : -9;
+  });
+  rainGeo.attributes.position.needsUpdate = true;
+}
+function birth(d, edge) {
+  const west = Math.max(0, 1 - Math.abs(when - 7.6) / 1.5), pick = Math.random();
+  d.t = 0; d.y = TOP + rnd(0.15, 0.7); d.up = false;
+  if (pick < 0.42) { const k = land[Math.floor(Math.random() * land.length)]; if (rate(k) < 60 || latOf(k) > edge || latOf(k) < 4 || lonOf(k) > 10) { d.life = 0; return; } d.lon = lonOf(k); d.lat = latOf(k); d.y = TOP; d.kind = 1; d.up = true; d.life = 1; return; }
+  d.kind = 0; d.life = 1;
+  if (pick < 0.42 + 0.22 * west) { d.lon = rnd(-25, -18.5); d.lat = rnd(8, Math.max(9, edge - 2)); } else { d.lon = rnd(-20, 7); d.lat = rnd(-3.5, 3.5); }
+}
+function moveAir(step) {
+  const p = air.geometry.attributes.position.array, s = air.geometry.attributes.size.array, c = air.geometry.attributes.tint.array, q = trails.attributes.position.array, edge = belt(), v = step * 0.0024;
+  wind.forEach((d, i) => {
+    if (d.life <= 0 && Math.random() < 0.05) birth(d, edge);
+    if (d.life > 0) {
+      const north = Math.max(0, Math.min(1, (edge - d.lat) / 4)), east = d.kind ? 0.25 : d.lat < 1 ? -0.25 : Math.min(0.75, (d.lat - 1) * 0.08); let u = east, w = d.kind ? 0.12 : 0.25 + 0.75 * north; if (d.lon < -17.5 && d.lat > 6) { u = 0.95; w = 0.12; }
+      if (!d.kind && d.lat > edge - d.stop) d.up = true; const h = d.up ? (d.kind ? 0.55 : 0.9) : 0; if (d.up) { u *= 0.5; w *= 0.35; }
+      d.lon += u * v; d.lat += w * v; d.y += h * v * 0.9; d.u = u; d.w = w; d.h = h; d.t += step; if (d.y > SKY - 0.2 || d.lon > 12 || d.t > 16000) d.life = 0;
+    }
+    const on = d.life > 0, n = i * 3, x = on ? X(d.lon) : 0, y = on ? d.y : -9, z = on ? Z(d.lat) : 0, a = on ? Math.min(1, d.t / 500) * Math.min(1, (SKY - 0.2 - d.y) / 0.7) : 0;
+    p[n] = x; p[n + 1] = y; p[n + 2] = z; s[i] = d.kind ? 0.13 : 0.14; c.set(d.kind ? [0.62, 0.9, 0.66, a] : [0.93, 0.98, 1, a], i * 4);
+    const m = i * 6, back = on && a > 0.3 ? 0.95 : 0; q[m] = x; q[m + 1] = y; q[m + 2] = z; q[m + 3] = x - (d.u || 0) * back * SQ; q[m + 4] = y - (d.h || 0) * back * 0.9; q[m + 5] = z + (d.w || 0) * back;
+  });
+  for (const n of ["position", "size", "tint"]) air.geometry.attributes[n].needsUpdate = true; trails.attributes.position.needsUpdate = true;
+}
+wind.forEach(d => d.stop = rnd(0.5, 7));
+
+const line = (points, colour, dashed) => { const g = new T.BufferGeometry().setFromPoints(points), o = new T.Line(g, dashed ? new T.LineDashedMaterial({ color: colour, dashSize: 0.22, gapSize: 0.16 }) : new T.LineBasicMaterial({ color: colour })); o.computeLineDistances(); scene.add(o); };
+const P = (lon, lat, y = TOP + 0.02) => new T.Vector3(X(lon), y, Z(lat));
+line([P(-18, 12), P(-6, 12), P(-6, 18), P(-18, 18), P(-18, 12)], "#1c2633", true);
+const pole = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 1.3), new T.MeshBasicMaterial({ color: "#1c2633" })); pole.position.copy(P(-12.36, 20.46, TOP + 0.65)); scene.add(pole);
+const ball = new T.Mesh(new T.SphereGeometry(0.14, 20, 14), new T.MeshBasicMaterial({ color: "#a3210f" })); ball.position.copy(P(-12.36, 20.46, TOP + 1.35)); scene.add(ball);
+const TAGS = [["Chinguetti", -12.36, 20.46, TOP + 1.75, "town"], ["Dakar", -17.44, 14.69, TOP + 0.2, ""], ["Timbuktu", -3, 16.77, TOP + 0.2, ""], ["Abidjan", -4.0, 5.35, TOP + 0.2, ""], ["Sahara", -5, 21.8, TOP + 0.2, "big"], ["Atlantic Ocean", -22.5, 11, 0.1, "sea"], ["Gulf of Guinea", 2.5, 2.0, 0.1, "sea"], ["Mediterranean Sea", 18, 34.6, 0.1, "sea"], ["Lake Chad", 14.2, 13.1, TOP + 0.2, ""], ["Congo Basin", 21, 0.5, TOP + 0.2, "big"], ["Ethiopian Highlands", 38.8, 10, TOP + 0.2, "big"], ["Khartoum", 32.53, 15.55, TOP + 0.2, ""], ["Cairo", 31.24, 30.05, TOP + 0.2, ""], ["study area", -8.4, 12.5, TOP + 0.1, ""]].map(([text, lon, lat, y, cls]) => { const e = document.createElement("div"); e.className = "tag " + cls; e.textContent = text; $("tags").append(e); return { e, v: P(lon, lat, y) }; });
+
+const VIEWS = { south: [[2, 16.5, 25], [3, 0, 0.4]], above: [[7, 38, 2], [7, 0, -2]], town: [[-9.2, 1.9, 1.2], [-6, 1.7, -8]] };
+let goal = null;
+function look(name, jump) { const [a, b] = VIEWS[name], narrow = camera.aspect < 1 && name !== "town" ? 1.45 : 1; goal = { p: new T.Vector3(...a).multiplyScalar(narrow), q: new T.Vector3(...b) }; if (jump || calm) { camera.position.copy(goal.p); controls.target.copy(goal.q); goal = null; } }
+controls.addEventListener("start", () => { goal = null; });
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); for (const o of [clouds, air]) o.material.uniforms.scale.value = h * renderer.getPixelRatio() / (2 * Math.tan(19 * Math.PI / 180)); }
+function words() {
+  const edge = belt(), gap = Math.round((20.46 - edge) * 11.1195) * 10, m = MONTH[Math.min(11, Math.floor(when))];
+  if ($("month").textContent !== m) $("month").textContent = m;
+  const text = "The northern edge of the rain belt is about " + gap.toLocaleString("en") + " km south of Chinguetti."; if ($("edge").textContent !== text) $("edge").textContent = text;
+  $("when").value = when; $("when").setAttribute("aria-valuetext", m);
+}
+const spot = new T.Vector3(); let last = 0, painted = -1e9, seen = true;
+function frame(t) {
+  requestAnimationFrame(frame); if (!seen) { last = t; return; }
+  const step = Math.min(50, t - last); last = t;
+  if (running) { if (when >= 11.98) { hold += step; if (hold > 2200) { when = 2; hold = 0; } } else when = Math.min(11.98, when + step / 2300); words(); }
+  mix = split(when);
+  if (t - painted > 160 && (running || painted < 0)) { paint(); painted = t; }
+  if (!calm || painted === t) { moveClouds(t); moveRain(step); moveAir(step); }
+  if (goal) { camera.position.lerp(goal.p, 0.07); controls.target.lerp(goal.q, 0.07); if (camera.position.distanceTo(goal.p) < 0.05) goal = null; }
+  clouds.material.uniforms.thin.value = 0.38 + 0.62 * Math.pow(Math.min(1, controls.getPolarAngle() / 1.35), 3);
+  controls.update(); renderer.render(scene, camera);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const g of TAGS) { spot.copy(g.v).project(camera); const on = spot.z < 1 && camera.position.distanceTo(g.v) < 50 && Math.abs(spot.x) < 1.05 && Math.abs(spot.y) < 1.05; g.e.style.display = on ? "" : "none"; g.e.style.transform = `translate(${(spot.x + 1) / 2 * w}px,${(1 - spot.y) / 2 * h}px) translate(-50%,-50%)`; }
+  $("needle").setAttribute("transform", `rotate(${controls.getAzimuthalAngle() * 180 / Math.PI})`);
+}
+const redo = () => { mix = split(when); painted = -1e9; words(); };
+function setMap(name) { key = name; document.querySelectorAll("[data-period]").forEach(b => b.setAttribute("aria-pressed", b.dataset.period === name)); redo(); }
+document.querySelectorAll("[data-period]").forEach(b => b.addEventListener("click", () => setMap(b.dataset.period)));
+for (const [id, f] of [["near", 0.8], ["far", 1.25]]) $(id).addEventListener("click", () => { const v = camera.position.clone().sub(controls.target); v.setLength(Math.max(7, Math.min(40, v.length() * f))); goal = { p: controls.target.clone().add(v), q: controls.target.clone() }; });
+document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => look(b.dataset.view)));
+$("months").innerHTML = MONTH.slice(2).map(m => "<span>" + m.slice(0, 3) + "</span>").join("");
+const label = () => $("play").textContent = running ? "Pause" : "Play";
+$("play").addEventListener("click", () => { running = !running; label(); });
+$("when").addEventListener("input", e => { running = false; label(); when = +e.target.value; redo(); });
+$("air").addEventListener("change", e => { air.visible = trailLines.visible = e.target.checked; });
+addEventListener("resize", resize); new IntersectionObserver(l => { seen = l[0].isIntersecting; }).observe(stage);
+label(); resize(); look("south", true); setMap("wet"); requestAnimationFrame(frame);
+window.SCENE = { info: [land.length, CLOUDS, DROPS], set(t, name, view) { running = false; label(); when = t; setMap(name); look(view, true); } };
+}
+})();
+</script>
+</body>
+</html>
