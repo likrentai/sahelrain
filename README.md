@@ -18,7 +18,7 @@ The guess to beat is a summer like the average of the last 10. All values are fo
 
 The study does not explain why the rain has shifted. It gives a short overview of published explanations, with references.
 
-One real prediction will follow in early July 2027 and will be scored in early December 2027, whatever the result.
+One real prediction will follow in early July 2027 and will be scored in early December 2027, whatever the result. If no 2027 prediction appears on the page after July 2027, the study ends with the results already published.
 
 ## How it is built
 
